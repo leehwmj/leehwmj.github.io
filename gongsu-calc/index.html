@@ -831,6 +831,208 @@
     line-height: 1.5;
     color: var(--quiet);
   }
+
+  /* Import */
+  [hidden] { display: none !important; }
+  .sheet-tall {
+    max-width: 460px;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .import-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: -6px -8px 0 0;
+  }
+  .import-head .sheet-title { margin: 0; }
+  .import-step {
+    padding-top: 14px;
+    margin-top: 14px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .import-step.is-first {
+    border-top: 0;
+    margin-top: 4px;
+    padding-top: 0;
+  }
+  .import-step-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--key);
+    color: var(--on-key);
+    font-size: 11px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .import-help {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--quiet);
+  }
+  .import-prompt {
+    margin: 0;
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--text);
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    word-break: keep-all;
+    max-height: 150px;
+    overflow-y: auto;
+  }
+  .import-textarea {
+    width: 100%;
+    min-height: 126px;
+    padding: 12px 14px;
+    line-height: 1.5;
+    font-size: 14px;
+    font-weight: 500;
+    resize: vertical;
+    word-break: break-all;
+  }
+  .import-hint {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--quiet);
+  }
+  .import-summary {
+    font-size: 13px;
+    font-weight: 700;
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 10px 12px;
+    line-height: 1.45;
+  }
+  .import-summary span { font-weight: 600; color: var(--quiet); }
+  .import-warn {
+    border-radius: 12px;
+    padding: 10px 12px;
+    background: rgb(220 38 38 / .08);
+    color: var(--red);
+    font-size: 12px;
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .import-warn.is-amber {
+    background: rgb(217 119 6 / .1);
+    color: var(--amber);
+  }
+  .import-warn-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .import-warn-list li { overflow-wrap: anywhere; }
+  .import-warn .chip-btn {
+    align-self: flex-start;
+    min-height: 44px;
+    background: var(--card);
+    color: var(--amber);
+  }
+  .import-preview-list {
+    border-radius: 12px;
+    background: var(--fill);
+    padding: 2px 12px;
+    max-height: 216px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .import-row {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+    min-height: 40px;
+  }
+  .import-row:last-child { border-bottom: 0; }
+  .import-row-date {
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .import-row-date small {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--quiet);
+  }
+  .import-row .g-badge {
+    width: auto;
+    max-width: none;
+    min-width: 36px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 11px;
+  }
+  .import-row-memo {
+    color: var(--quiet);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .import-flag {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--amber);
+    background: rgb(217 119 6 / .12);
+    padding: 2px 6px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  @media (prefers-color-scheme: dark) {
+    .import-warn { background: rgb(248 113 113 / .12); }
+    .import-warn.is-amber { background: rgb(251 191 36 / .12); }
+    .import-flag { background: rgb(251 191 36 / .16); }
+  }
+  .import-empty {
+    font-size: 13px;
+    color: var(--quiet);
+    padding: 10px 0;
+  }
+  .import-apply {
+    width: 100%;
+    min-height: 48px;
+  }
+  .import-copy-btn {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
 </style>
 </head>
 <body>
@@ -964,6 +1166,7 @@
       <section class="card">
         <div class="card-head" style="padding:0">
           <h2 class="card-title">이달의 공수 기록</h2>
+          <button class="chip-btn" id="openImportBtn" type="button">기록 가져오기</button>
         </div>
         <div class="log-list" id="logList"></div>
       </section>
@@ -1050,6 +1253,46 @@
   </div>
 </div>
 
+<!-- Import Modal -->
+<div class="backdrop-dim" id="importModal">
+  <div class="sheet sheet-tall" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+    <div class="import-head">
+      <h3 class="sheet-title" id="importModalTitle">기록 가져오기</h3>
+      <button class="icon-btn" id="closeImportModal" type="button" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <p class="sheet-desc">기존 계산기 캡처에 있는 공수 기록을 한 번에 옮겨 올 수 있어요.</p>
+
+    <div class="import-step is-first">
+      <div class="import-step-label"><span class="step-num">1</span> 프롬프트 복사</div>
+      <p class="import-help">기존 계산기 캡처를 챗GPT·제미나이·클로드에 올리고 아래 프롬프트를 함께 붙여 넣어 주세요.</p>
+      <pre class="import-prompt" id="importPromptText" tabindex="0"></pre>
+      <button class="btn-sub import-copy-btn" id="copyPromptBtn" type="button">프롬프트 복사</button>
+    </div>
+
+    <div class="import-step">
+      <div class="import-step-label"><span class="step-num">2</span> 결과 붙여넣기</div>
+      <textarea class="field import-textarea" id="importText" spellcheck="false" placeholder="예:&#10;2026-12-01: 1&#10;2026-12-02: 1.5 연장&#10;2026-12-03: 휴무"></textarea>
+      <div class="import-hint">날짜: 공수 · 12/01 1.5 메모 · 휴무 · JSON 모두 인식해요.</div>
+      <button class="btn-main" id="previewImportBtn" type="button">미리보기</button>
+    </div>
+
+    <div class="import-step" id="importPreviewSection" hidden>
+      <div class="import-step-label"><span class="step-num">3</span> 미리보기 &amp; 적용</div>
+      <div class="import-summary" id="importSummary"></div>
+      <div class="import-warn" id="importWarnings" hidden></div>
+      <div class="import-warn is-amber" id="importOverwriteWarn" hidden></div>
+      <div class="import-warn is-amber" id="importRateWarn" hidden>
+        <span>1공수 단가가 아직 설정되지 않았어요. 먼저 단가를 입력해 주세요.</span>
+        <button class="chip-btn" id="importSetRateBtn" type="button">1공수 단가 입력</button>
+      </div>
+      <div class="import-preview-list" id="importPreviewList"></div>
+      <button class="btn-main import-apply" id="applyImportBtn" type="button">가져오기 적용</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
@@ -1069,6 +1312,10 @@
       <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
       <path d="M10 11v6"></path>
       <path d="M14 11v6"></path>
+    </symbol>
+    <symbol id="glyph-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+      <line x1="18" y1="6" x2="6" y2="18"></line>
+      <line x1="6" y1="6" x2="18" y2="18"></line>
     </symbol>
   </defs>
 </svg>
@@ -1901,6 +2148,10 @@
   function closeRateModal() {
     el.rateModal.classList.remove("open");
     pendingGongsu = null;
+    if (importReturnFromRate) {
+      importReturnFromRate = false;
+      imp.modal.classList.add("is-open");
+    }
   }
   el.openRateBtn.addEventListener("click", () => {
     pendingGongsu = null;
@@ -1936,6 +2187,11 @@
     }
     el.rateModal.classList.remove("open");
     renderAll();
+    if (importReturnFromRate) {
+      importReturnFromRate = false;
+      imp.modal.classList.add("is-open");
+      if (imp.textarea.value.trim()) runImportPreview();
+    }
     if (pending) showToast(`1공수 ${fmtWon(val)}원으로 공수를 기록했어요`);
     else showToast(`1공수 단가를 ${fmtWon(val)}원으로 저장했어요`);
   }
@@ -1948,6 +2204,414 @@
     const val = readRateInput();
     if (val == null) return;
     finishRateSave(val, true);
+  });
+
+  /* ---------- 기록 가져오기 (Import) ---------- */
+  const IMPORT_PROMPT = [
+    "이 사진의 날짜별 공수 기록을 아래 형식으로만 정리해 줘.",
+    "- 날짜는 YYYY-MM-DD 형식",
+    "- 휴무는 \"휴무\", 메모가 있으면 공수 뒤에 한 칸 띄고 작성",
+    "- 다른 설명이나 인사말은 빼고 한 줄에 하루씩만 출력해 줘.",
+    "",
+    "예시:",
+    "2026-12-01: 1",
+    "2026-12-02: 1.5 연장",
+    "2026-12-03: 휴무"
+  ].join("\n");
+  const IMPORT_OFF_WORD_RE = /^(휴무|휴일|휴가|쉬는\s*날|쉬는날|쉼|off)(?=$|[\s,.;:()\-–—])/i;
+  const IMPORT_FULL_DATE_RE = /^(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?/;
+  const IMPORT_SHORT_DATE_RE = /^(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?/;
+  const IMPORT_SEP_RE = /^[\s:：,|·•/\-–—]+/;
+
+  const imp = {
+    modal: document.getElementById("importModal"),
+    openBtn: document.getElementById("openImportBtn"),
+    closeBtn: document.getElementById("closeImportModal"),
+    promptText: document.getElementById("importPromptText"),
+    copyBtn: document.getElementById("copyPromptBtn"),
+    textarea: document.getElementById("importText"),
+    previewBtn: document.getElementById("previewImportBtn"),
+    previewSection: document.getElementById("importPreviewSection"),
+    summary: document.getElementById("importSummary"),
+    warnings: document.getElementById("importWarnings"),
+    overwriteWarn: document.getElementById("importOverwriteWarn"),
+    rateWarn: document.getElementById("importRateWarn"),
+    setRateBtn: document.getElementById("importSetRateBtn"),
+    previewList: document.getElementById("importPreviewList"),
+    applyBtn: document.getElementById("applyImportBtn")
+  };
+  let importReturnFromRate = false;
+  let lastImportEntries = null;
+
+  imp.promptText.textContent = IMPORT_PROMPT;
+
+  function importMakeDateKey(y, m, d) {
+    if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return null;
+    if (y < 2000 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+    const dt = new Date(y, m - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+    return `${y}-${pad2(m)}-${pad2(d)}`;
+  }
+  function importInferYear(m) {
+    const vm = viewMonth + 1;
+    let y = viewYear;
+    if (m - vm > 6) y -= 1;
+    else if (vm - m > 6) y += 1;
+    return y;
+  }
+  function importDateKeyFromString(raw) {
+    const s = String(raw == null ? "" : raw).trim();
+    let m = s.match(IMPORT_FULL_DATE_RE);
+    if (m) {
+      const key = importMakeDateKey(Number(m[1]), Number(m[2]), Number(m[3]));
+      return key ? { key } : { error: `달력에 없는 날짜예요 (${s})` };
+    }
+    m = s.match(IMPORT_SHORT_DATE_RE);
+    if (m) {
+      const mo = Number(m[1]);
+      const key = importMakeDateKey(importInferYear(mo), mo, Number(m[2]));
+      return key ? { key } : { error: `달력에 없는 날짜예요 (${s})` };
+    }
+    return { error: "날짜를 찾지 못했어요" };
+  }
+  function importCleanMemo(s) {
+    return String(s || "").replace(IMPORT_SEP_RE, "").replace(/\s+/g, " ").trim();
+  }
+  function importCheckGongsu(num, out, label) {
+    if (!Number.isFinite(num)) { out.warnings.push(`${label} — 공수 값을 읽지 못했어요`); return null; }
+    if (num === 0) return { gongsu: 0, off: true };
+    if (num < 0) { out.warnings.push(`${label} — 공수는 0보다 커야 해요 (${num})`); return null; }
+    if (num > 10) { out.warnings.push(`${label} — 공수가 너무 커요 (10 이하만 가능: ${num})`); return null; }
+    return { gongsu: Math.round(num * 100) / 100, off: false };
+  }
+  function importParseValueString(str) {
+    const s = String(str == null ? "" : str).trim();
+    if (!s) return { error: "값이 비어 있어요" };
+    const offM = s.match(IMPORT_OFF_WORD_RE);
+    if (offM) {
+      let rest = s.slice(offM[0].length);
+      rest = rest.replace(IMPORT_SEP_RE, "").replace(/^true\b[\s,:]*/i, "");
+      return { off: true, gongsu: 0, memo: rest.trim() };
+    }
+    const m = s.match(/^([+-]?\d+(?:\.\d+)?)\s*(?:공수)?\s*[,:;]?/);
+    if (!m) return { error: "공수 값을 읽지 못했어요" };
+    const num = Number(m[1]);
+    const memo = importCleanMemo(s.slice(m[0].length));
+    return { gongsu: num, off: false, memo };
+  }
+  function importParseLine(line, out, lineNo) {
+    let s = line.trim();
+    s = s.replace(/^[-*•·]\s+/, "");
+    s = s.replace(/^\d{1,2}[.)]\s+(?=\d{4})/, "");
+    const shortLine = line.trim().slice(0, 26) + (line.trim().length > 26 ? "…" : "");
+    const label = `${lineNo}번째 줄 “${shortLine}”`;
+
+    let dMatch = s.match(IMPORT_FULL_DATE_RE);
+    let y, mo, d;
+    if (dMatch) {
+      y = Number(dMatch[1]); mo = Number(dMatch[2]); d = Number(dMatch[3]);
+    } else {
+      dMatch = s.match(IMPORT_SHORT_DATE_RE);
+      if (!dMatch) { out.warnings.push(`${label} — 날짜를 찾지 못했어요`); return; }
+      mo = Number(dMatch[1]); d = Number(dMatch[2]); y = importInferYear(mo);
+    }
+    const dateKey = importMakeDateKey(y, mo, d);
+    if (!dateKey) {
+      out.warnings.push(`${label} — 달력에 없는 날짜예요 (${y}-${pad2(mo)}-${pad2(d)})`);
+      return;
+    }
+    let rest = s.slice(dMatch[0].length);
+    rest = rest.replace(IMPORT_SEP_RE, "");
+    rest = rest.replace(/^\((?:[월화수목금토일]|Mon|Tue|Wed|Thu|Fri|Sat|Sun)\)\s*/i, "");
+    if (!rest) { out.warnings.push(`${label} — 공수 값이 없어요`); return; }
+
+    let off = false, gongsu = 0, memo = "";
+    const offM = rest.match(IMPORT_OFF_WORD_RE);
+    if (offM) {
+      off = true;
+      memo = rest.slice(offM[0].length).replace(IMPORT_SEP_RE, "").replace(/^true\b[\s,:]*/i, "").trim();
+    } else {
+      const tokenMatch = rest.match(/^([^\s,]+)/);
+      const token = tokenMatch ? tokenMatch[1] : "";
+      const numStr = token.replace(/공수$/, "").replace(/[.;:]+$/, "");
+      if (/^0+(?:\.0+)?$/.test(numStr)) {
+        off = true;
+        memo = importCleanMemo(rest.slice(token.length));
+      } else if (/^[+-]?\d+(?:\.\d+)?$/.test(numStr)) {
+        const chk = importCheckGongsu(Number(numStr), out, label);
+        if (!chk) return;
+        off = chk.off; gongsu = chk.gongsu;
+        memo = importCleanMemo(rest.slice(token.length));
+      } else {
+        out.warnings.push(`${label} — 공수 값을 읽지 못했어요`);
+        return;
+      }
+    }
+    out.raw.push({ dateKey, gongsu: off ? 0 : gongsu, memo, off });
+  }
+  function importHandleJson(data, out) {
+    const pushEntry = (dateRaw, valOrObj) => {
+      const dres = importDateKeyFromString(dateRaw);
+      if (!dres.key) { out.warnings.push(`${String(dateRaw).slice(0, 26)} — ${dres.error}`); return; }
+      const label = dres.key;
+      let off = false, gongsu = 0, memo = "";
+      let val = valOrObj;
+      if (typeof val === "object" && val !== null && !Array.isArray(val)) {
+        const offRaw = val.off ?? val.isOff ?? val.is_off ?? val.offDay ?? val.휴무;
+        const gRaw = val.gongsu ?? val.value ?? val.count ?? val.공수;
+        memo = String(val.memo ?? val.note ?? val.메모 ?? "").trim();
+        if (offRaw === true || offRaw === 1 || (typeof offRaw === "string" && /^(true|1|yes|휴무|off)$/i.test(offRaw.trim()))) off = true;
+        val = gRaw;
+      }
+      if (!off) {
+        if (typeof val === "boolean") {
+          if (val) off = true;
+          else { out.warnings.push(`${label} — 값을 읽지 못했어요`); return; }
+        } else if (typeof val === "number") {
+          const chk = importCheckGongsu(val, out, label);
+          if (!chk) return;
+          off = chk.off; gongsu = chk.gongsu;
+        } else if (typeof val === "string") {
+          const p = importParseValueString(val);
+          if (p.error) { out.warnings.push(`${label} — ${p.error}`); return; }
+          if (p.off) off = true;
+          else {
+            const chk = importCheckGongsu(p.gongsu, out, label);
+            if (!chk) return;
+            off = chk.off; gongsu = chk.gongsu;
+            if (!memo) memo = p.memo || "";
+          }
+        } else {
+          out.warnings.push(`${label} — 값을 읽지 못했어요`);
+          return;
+        }
+      }
+      out.raw.push({ dateKey: dres.key, gongsu: off ? 0 : gongsu, memo, off });
+    };
+
+    if (Array.isArray(data)) {
+      data.forEach(item => {
+        if (item && typeof item === "object" && !Array.isArray(item)) {
+          const dateRaw = item.date ?? item.day ?? item.dateKey ?? item.날짜;
+          if (dateRaw == null) { out.warnings.push("날짜가 없는 항목이 있어 건너뛰었어요"); return; }
+          pushEntry(dateRaw, item);
+        } else if (typeof item === "string") {
+          importParseLine(item, out, "");
+        } else {
+          out.warnings.push(`항목을 읽지 못했어요: ${String(item).slice(0, 26)}`);
+        }
+      });
+      return;
+    }
+    if (data && typeof data === "object") {
+      const listKey = ["records", "items", "entries", "data", "logs", "list"].find(k => Array.isArray(data[k]));
+      if (listKey) { importHandleJson(data[listKey], out); return; }
+      Object.keys(data).forEach(k => pushEntry(k, data[k]));
+      return;
+    }
+    out.warnings.push("JSON에서 기록 목록을 찾지 못했어요");
+  }
+  function finalizeImport(out) {
+    const map = new Map();
+    let dupCount = 0;
+    for (const e of out.raw) {
+      if (map.has(e.dateKey)) dupCount++;
+      map.set(e.dateKey, e);
+    }
+    const entries = Array.from(map.values()).sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+    const warnings = out.warnings.slice();
+    if (dupCount > 0) warnings.push(`같은 날짜가 여러 번 나와 마지막 값으로 정리했어요 (${dupCount}건)`);
+    return { entries, warnings };
+  }
+  function parseImportText(text) {
+    const out = { raw: [], warnings: [] };
+    const src = String(text || "").replace(/\r\n?/g, "\n").replace(/^\uFEFF/, "");
+    const cleanedLines = [];
+    src.split("\n").forEach(ln => {
+      if (/^```/.test(ln.trim())) return;
+      cleanedLines.push(ln.replace(/```[a-zA-Z]*/g, ""));
+    });
+    const body = cleanedLines.join("\n").trim();
+    if (!body) return { entries: [], warnings: ["붙여넣은 내용이 비어 있어요."] };
+
+    if (body.startsWith("[") || body.startsWith("{")) {
+      let parsed;
+      try { parsed = JSON.parse(body); }
+      catch (_) { return { entries: [], warnings: ["JSON 문법을 읽지 못했어요. 따옴표나 괄호를 확인해 주세요."] }; }
+      importHandleJson(parsed, out);
+      return finalizeImport(out);
+    }
+
+    cleanedLines.forEach((ln, idx) => {
+      const t = ln.trim();
+      if (!t) return;
+      if (/^(\/\/|#)/.test(t)) return;
+      importParseLine(t, out, idx + 1);
+    });
+    return finalizeImport(out);
+  }
+
+  function runImportPreview() {
+    const result = parseImportText(imp.textarea.value);
+    lastImportEntries = result.entries;
+    imp.previewSection.hidden = false;
+
+    const gongItems = result.entries.filter(e => !e.off);
+    const offItems = result.entries.filter(e => e.off);
+    const totalG = Math.round(gongItems.reduce((s, e) => s + e.gongsu, 0) * 100) / 100;
+    imp.summary.innerHTML = `총 ${result.entries.length}건 인식 · 공수 ${gongItems.length}건 · 휴무 ${offItems.length}건` +
+      (gongItems.length ? ` <span>(합계 ${fmtGongsu(totalG)}공수)</span>` : "");
+
+    if (result.warnings.length) {
+      imp.warnings.hidden = false;
+      imp.warnings.innerHTML = `<strong>확인이 필요한 내용 ${result.warnings.length}개</strong><ul class="import-warn-list">` +
+        result.warnings.map(w => `<li>${escapeHtml(w)}</li>`).join("") + `</ul>`;
+    } else {
+      imp.warnings.hidden = true;
+      imp.warnings.innerHTML = "";
+    }
+
+    const overwriteKeys = result.entries.filter(e => getDay(e.dateKey)).map(e => e.dateKey);
+    if (overwriteKeys.length) {
+      imp.overwriteWarn.hidden = false;
+      imp.overwriteWarn.innerHTML = `<strong>이미 기록이 있는 날짜 ${overwriteKeys.length}건은 새 내용으로 덮어써요.</strong>` +
+        `<span>${overwriteKeys.map(k => { const dd = parseKey(k); return `${dd.getMonth() + 1}/${dd.getDate()}`; }).join(", ")}</span>`;
+    } else {
+      imp.overwriteWarn.hidden = true;
+      imp.overwriteWarn.innerHTML = "";
+    }
+
+    const rate = getRate();
+    imp.rateWarn.hidden = !(gongItems.length > 0 && !(rate > 0));
+
+    if (!result.entries.length) {
+      imp.previewList.innerHTML = `<div class="import-empty">인식된 기록이 없어요. 날짜와 공수를 포함해 다시 붙여넣어 주세요.</div>`;
+    } else {
+      imp.previewList.innerHTML = result.entries.map(e => {
+        const dd = parseKey(e.dateKey);
+        const w = WEEKDAYS_KO[dd.getDay()];
+        const isOver = Boolean(getDay(e.dateKey));
+        const badgeText = e.off ? "휴무" : fmtGongsu(e.gongsu);
+        return `
+          <div class="import-row">
+            <span class="import-row-date">${dd.getFullYear()}.${pad2(dd.getMonth() + 1)}.${pad2(dd.getDate())} <small>(${w})</small></span>
+            <span class="g-badge ${badgeClass(e.gongsu, e.off)}">${badgeText}</span>
+            <span class="import-row-memo">${escapeHtml(e.memo || "")}</span>
+            ${isOver ? `<span class="import-flag">덮어쓰기</span>` : `<span></span>`}
+          </div>`;
+      }).join("");
+    }
+
+    imp.applyBtn.disabled = result.entries.length === 0;
+    imp.applyBtn.style.opacity = result.entries.length === 0 ? ".45" : "";
+    if (imp.previewSection.scrollIntoView) {
+      setTimeout(() => imp.previewSection.scrollIntoView({ block: "nearest", behavior: "smooth" }), 30);
+    }
+  }
+
+  function applyImport() {
+    const entries = lastImportEntries;
+    if (!entries || !entries.length) { showToast("가져올 기록이 없어요"); return; }
+    const rate = getRate();
+    const hasGong = entries.some(e => !e.off);
+    if (hasGong && !(rate > 0)) {
+      imp.rateWarn.hidden = false;
+      showToast("1공수 단가를 먼저 입력해 주세요");
+      if (imp.rateWarn.scrollIntoView) imp.rateWarn.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      return;
+    }
+    for (const e of entries) {
+      if (e.off) saveDay(e.dateKey, 0, 0, e.memo, true);
+      else saveDay(e.dateKey, e.gongsu, rate, e.memo, false);
+    }
+    const latestKey = entries[entries.length - 1].dateKey;
+    const curRange = basisMode === "settlement" ? getSettlementInfo(viewYear, viewMonth) : getCalendarInfo(viewYear, viewMonth);
+    if (latestKey < curRange.startKey || latestKey > curRange.endKey) {
+      const ld = parseKey(latestKey);
+      if (basisMode === "settlement") {
+        if (ld.getDate() >= 26) { viewYear = ld.getFullYear(); viewMonth = ld.getMonth() + 1; }
+        else { viewYear = ld.getFullYear(); viewMonth = ld.getMonth(); }
+        if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+      } else {
+        viewYear = ld.getFullYear();
+        viewMonth = ld.getMonth();
+      }
+    }
+    selectedKey = latestKey;
+    renderAll();
+    closeImportModal(true);
+    showToast(`${entries.length}건의 기록을 가져왔어요`);
+  }
+
+  function openImportModal() {
+    imp.modal.classList.add("is-open");
+  }
+  function closeImportModal(reset) {
+    imp.modal.classList.remove("is-open");
+    if (reset) {
+      imp.textarea.value = "";
+      imp.previewSection.hidden = true;
+      imp.previewList.innerHTML = "";
+      lastImportEntries = null;
+    }
+  }
+
+  async function copyImportPrompt() {
+    const text = IMPORT_PROMPT;
+    let ok = false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch (_) { ok = false; }
+    if (!ok) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "0";
+      ta.style.left = "0";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      try { ok = document.execCommand("copy"); } catch (_) { ok = false; }
+      document.body.removeChild(ta);
+    }
+    if (ok) {
+      showToast("프롬프트를 복사했어요");
+      const prev = imp.copyBtn.textContent;
+      imp.copyBtn.textContent = "복사됨 ✓";
+      setTimeout(() => { imp.copyBtn.textContent = prev; }, 1600);
+    } else {
+      showToast("복사가 안 됐어요. 프롬프트 내용을 길게 눌러 직접 복사해 주세요");
+    }
+  }
+
+  imp.openBtn.addEventListener("click", openImportModal);
+  imp.closeBtn.addEventListener("click", () => closeImportModal(false));
+  imp.modal.addEventListener("click", (e) => { if (e.target === imp.modal) closeImportModal(false); });
+  imp.copyBtn.addEventListener("click", copyImportPrompt);
+  imp.textarea.addEventListener("input", () => {
+    lastImportEntries = null;
+    imp.previewSection.hidden = true;
+  });
+  imp.previewBtn.addEventListener("click", () => {
+    if (!imp.textarea.value.trim()) {
+      showToast("가져올 내용을 먼저 붙여넣어 주세요");
+      imp.textarea.focus();
+      return;
+    }
+    runImportPreview();
+  });
+  imp.applyBtn.addEventListener("click", applyImport);
+  imp.setRateBtn.addEventListener("click", () => {
+    importReturnFromRate = true;
+    imp.modal.classList.remove("is-open");
+    pendingGongsu = null;
+    openRateModal();
   });
 
   switchTab(activeTab);
