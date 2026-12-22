@@ -210,6 +210,10 @@
     transition: transform 120ms ease-out;
   }
   .rate-pill:active { transform: scale(.97); }
+  .rate-pill.is-unset {
+    background: rgb(251 191 36 / .22);
+    color: #FDE68A;
+  }
   .hero-caption {
     font-size: 12px;
     color: rgb(255 255 255 / .74);
@@ -779,6 +783,31 @@
   }
   .sheet-title { font-size: 17px; font-weight: 700; margin: 0 0 6px; }
   .sheet-desc { font-size: 13px; color: var(--quiet); margin: 0 0 14px; }
+  .field-error { font-size: 12px; font-weight: 600; color: var(--red); margin-top: 6px; }
+  .field-error:empty { display: none; }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 14px);
+    background: #111214;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 11px 16px;
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgb(0 0 0 / .22);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease-out, transform 180ms ease-out;
+    z-index: 60;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+  }
+  .toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+  @media (prefers-color-scheme: dark) {
+    .toast { background: #F4F5F7; color: #111214; }
+  }
   .sheet-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
   .btn-sub {
     appearance: none;
@@ -821,7 +850,7 @@
         </div>
         <button class="rate-pill" id="openRateBtn">
           <svg class="glyph" style="width:15px;height:15px" aria-hidden="true"><use href="#glyph-pencil"></use></svg>
-          <span id="rateLabel">1공수 150,000원</span>
+          <span id="rateLabel">1공수 단가 입력</span>
         </button>
       </div>
       <div class="hero-subbar">
@@ -1009,9 +1038,10 @@
 <!-- Rate Edit Modal -->
 <div class="backdrop-dim" id="rateModal">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rateModalTitle">
-    <h3 class="sheet-title" id="rateModalTitle">1공수 단가 변경</h3>
-    <p class="sheet-desc">단가가 오르거나 바뀌었을 때 수정해 주세요.</p>
-    <input class="field" id="rateInput" type="number" step="1000" min="1000" inputmode="numeric" placeholder="예: 150000">
+    <h3 class="sheet-title" id="rateModalTitle">1공수 단가 입력</h3>
+    <p class="sheet-desc" id="rateModalDesc">내 1공수 단가를 입력해 주세요.</p>
+    <input class="field" id="rateInput" type="number" step="1000" min="1000" inputmode="numeric" placeholder="1공수 단가 입력 (원)">
+    <div class="field-error" id="rateError" role="alert"></div>
     <div class="sheet-actions">
       <button class="btn-main" id="applyFutureRate">앞으로 입력하는 날부터 적용</button>
       <button class="btn-sub" id="applyMonthRate">이번 달 기존 기록에도 모두 적용</button>
@@ -1019,6 +1049,8 @@
     </div>
   </div>
 </div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
   <defs>
@@ -1043,7 +1075,6 @@
 
 <script>
 (function() {
-  const DEFAULT_RATE = 150000;
   const DEFAULT_MEAL_PRICE = 8500;
   const MEAL_PRICE_KEY = "gongsu:meal_price";
   const RATE_KEY = "gongsu:rate";
@@ -1073,8 +1104,9 @@
 
   function getRate() {
     const raw = localStorage.getItem(RATE_KEY);
+    if (raw === null || raw === "") return null;
     const n = Number(raw);
-    return Number.isFinite(n) && n > 0 ? n : DEFAULT_RATE;
+    return Number.isFinite(n) && n > 0 ? n : null;
   }
   function setRate(val) { localStorage.setItem(RATE_KEY, String(Math.round(val))); }
 
@@ -1152,6 +1184,16 @@
   let selectedCat = "식대";
   let activeTab = sessionStorage.getItem("gongsu:tab") || "gongsu";
   if (activeTab !== "gongsu" && activeTab !== "expense") activeTab = "gongsu";
+  let pendingGongsu = null;
+  let toastTimer = null;
+
+  function showToast(msg) {
+    if (!el.toast) return;
+    el.toast.textContent = msg;
+    el.toast.classList.add("is-show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.classList.remove("is-show"), 3400);
+  }
 
   const el = {
     monthLabel: document.getElementById("monthLabel"),
@@ -1186,8 +1228,15 @@
     meal2Sub: document.getElementById("meal2Sub"),
     mealPreviewText: document.getElementById("mealPreviewText"),
     monthExpList: document.getElementById("monthExpList"),
+    openRateBtn: document.getElementById("openRateBtn"),
     rateModal: document.getElementById("rateModal"),
+    rateModalTitle: document.getElementById("rateModalTitle"),
+    rateModalDesc: document.getElementById("rateModalDesc"),
     rateInput: document.getElementById("rateInput"),
+    rateError: document.getElementById("rateError"),
+    applyFutureRate: document.getElementById("applyFutureRate"),
+    applyMonthRate: document.getElementById("applyMonthRate"),
+    toast: document.getElementById("toast"),
     mealModal: document.getElementById("mealModal"),
     mealPriceInput: document.getElementById("mealPriceInput"),
     actualPayVal: document.getElementById("actualPayVal"),
@@ -1306,7 +1355,8 @@
         offDays++;
       } else {
         workDays++;
-        sumPay += it.gongsu * (it.rate || defaultRate);
+        const itemRate = Number(it.rate) > 0 ? Number(it.rate) : (Number(defaultRate) > 0 ? Number(defaultRate) : 0);
+        sumPay += it.gongsu * itemRate;
         sumG += it.gongsu;
       }
     }
@@ -1332,7 +1382,8 @@
   function renderHeroAndLogs() {
     const rate = getRate();
     el.monthLabel.textContent = `${viewYear}.${pad2(viewMonth + 1)}`;
-    el.rateLabel.textContent = `1공수 ${fmtWon(rate)}원`;
+    el.rateLabel.textContent = rate ? `1공수 ${fmtWon(rate)}원` : "1공수 단가 입력";
+    el.openRateBtn.classList.toggle("is-unset", !rate);
 
     document.querySelectorAll(".basis-btn").forEach(btn => {
       btn.classList.toggle("is-active", btn.dataset.basis === basisMode);
@@ -1434,7 +1485,7 @@
       el.logList.innerHTML = items.slice().reverse().map(it => {
         const d = parseKey(it.dateKey);
         const w = WEEKDAYS_KO[d.getDay()];
-        const pay = it.off ? 0 : Math.round(it.gongsu * (it.rate || rate));
+        const pay = it.off ? 0 : Math.round(it.gongsu * (it.rate || rate || 0));
         const badgeText = it.off ? "휴무" : fmtGongsu(it.gongsu);
         const memoHtml = it.memo ? `<div class="log-memo">${escapeHtml(it.memo)}</div>` : "";
         return `
@@ -1535,7 +1586,7 @@
 
       let bodyHtml = "";
       if (data) {
-        const pay = data.off ? 0 : Math.round(data.gongsu * (data.rate || getRate()));
+        const pay = data.off ? 0 : Math.round(data.gongsu * (data.rate || getRate() || 0));
         const badgeText = data.off ? "휴무" : fmtGongsu(data.gongsu);
         bodyHtml = `
           <span class="g-badge ${badgeClass(data.gongsu, data.off)}">${badgeText}</span>
@@ -1569,7 +1620,8 @@
     el.expDateTitle.textContent = `${titleStr} 식비`;
 
     const data = getDay(selectedKey);
-    const curRate = data ? data.rate : getRate();
+    const globalRate = getRate();
+    const curRate = data ? (Number(data.rate) > 0 ? Number(data.rate) : globalRate) : globalRate;
 
     document.querySelectorAll(".preset-btn:not(.meal-btn)").forEach(btn => {
       const isOffBtn = btn.dataset.off === "1";
@@ -1586,17 +1638,19 @@
       el.clearDayBtn.style.display = "inline-flex";
       if (data.off) {
         el.dayPreviewText.innerHTML = `<strong>휴무</strong> · 0원`;
-      } else {
+      } else if (curRate) {
         const pay = Math.round(data.gongsu * curRate);
         el.dayPreviewText.innerHTML = `<strong>${fmtGongsu(data.gongsu)}공수</strong> · ${fmtWon(pay)}원`;
+      } else {
+        el.dayPreviewText.innerHTML = `<strong>${fmtGongsu(data.gongsu)}공수</strong> · 1공수 단가 미설정`;
       }
-      el.dayRateText.textContent = `단가 ${fmtWon(curRate)}원`;
+      el.dayRateText.textContent = curRate ? `단가 ${fmtWon(curRate)}원` : "1공수 단가 미설정";
     } else {
       el.customInput.value = "";
       el.memoInput.value = "";
       el.clearDayBtn.style.display = "none";
-      el.dayPreviewText.textContent = "공수를 누르면 바로 저장돼요";
-      el.dayRateText.textContent = `단가 ${fmtWon(getRate())}원`;
+      el.dayPreviewText.textContent = globalRate ? "공수를 누르면 바로 저장돼요" : "먼저 1공수 단가를 입력해 주세요";
+      el.dayRateText.textContent = globalRate ? `단가 ${fmtWon(globalRate)}원` : "1공수 단가 미설정";
     }
 
     // Selected day's cafeteria meals
@@ -1697,7 +1751,12 @@
       const val = Number(btn.dataset.val);
       const existing = getDay(selectedKey);
       const rate = existing ? existing.rate : getRate();
-      saveDay(selectedKey, val, rate, el.memoInput.value, isOff);
+      if (!isOff && !(rate > 0)) {
+        promptForRate({ dateKey: selectedKey, val, memo: el.memoInput.value, isOff: false });
+        return;
+      }
+      pendingGongsu = null;
+      saveDay(selectedKey, val, rate || 0, el.memoInput.value, isOff);
       renderAll();
     });
   });
@@ -1710,6 +1769,11 @@
     }
     const existing = getDay(selectedKey);
     const rate = existing ? existing.rate : getRate();
+    if (!(rate > 0)) {
+      promptForRate({ dateKey: selectedKey, val, memo: el.memoInput.value, isOff: false });
+      return;
+    }
+    pendingGongsu = null;
     saveDay(selectedKey, val, rate, el.memoInput.value);
     renderAll();
   });
@@ -1814,32 +1878,76 @@
   });
 
   // Rate modal
-  document.getElementById("openRateBtn").addEventListener("click", () => {
-    el.rateInput.value = String(getRate());
+  function openRateModal() {
+    const current = getRate();
+    const pending = Boolean(pendingGongsu);
+    el.rateModalTitle.textContent = current ? "1공수 단가 변경" : "1공수 단가 입력";
+    el.rateModalDesc.textContent = pending
+      ? "공수를 기록하려면 1공수 단가를 먼저 입력해 주세요. 사람마다 단가가 달라요."
+      : current
+        ? "단가가 오르거나 바뀌었을 때 수정해 주세요."
+        : "내 1공수 단가를 입력해 주세요. 입력한 내용은 이 기기 브라우저에만 저장돼요.";
+    el.applyFutureRate.textContent = pending ? "단가 저장하고 공수 기록" : current ? "앞으로 입력하는 날부터 적용" : "저장";
+    el.rateError.textContent = "";
+    el.rateInput.value = current ? String(current) : "";
     el.rateModal.classList.add("open");
     setTimeout(() => el.rateInput.focus(), 50);
-  });
-  document.getElementById("closeRateModal").addEventListener("click", () => {
+  }
+  function promptForRate(pending) {
+    pendingGongsu = pending || null;
+    openRateModal();
+    showToast("1공수 단가를 먼저 입력해 주세요");
+  }
+  function closeRateModal() {
     el.rateModal.classList.remove("open");
+    pendingGongsu = null;
+  }
+  el.openRateBtn.addEventListener("click", () => {
+    pendingGongsu = null;
+    openRateModal();
   });
+  document.getElementById("closeRateModal").addEventListener("click", closeRateModal);
   el.rateModal.addEventListener("click", (e) => {
-    if (e.target === el.rateModal) el.rateModal.classList.remove("open");
+    if (e.target === el.rateModal) closeRateModal();
   });
-  document.getElementById("applyFutureRate").addEventListener("click", () => {
-    const val = Number(el.rateInput.value);
-    if (!Number.isFinite(val) || val <= 0) return;
+  el.rateInput.addEventListener("input", () => { el.rateError.textContent = ""; });
+
+  function readRateInput() {
+    const raw = el.rateInput.value.trim();
+    const val = Number(raw);
+    if (raw === "" || !Number.isFinite(val) || val <= 0) {
+      el.rateError.textContent = "1공수 단가를 원 단위로 입력해 주세요.";
+      el.rateInput.focus();
+      return null;
+    }
+    return Math.round(val);
+  }
+  function finishRateSave(val, applyMonth) {
     setRate(val);
+    if (applyMonth) {
+      const items = getMonthItems(viewYear, viewMonth);
+      for (const it of items) saveDay(it.dateKey, it.gongsu, val, it.memo, !!it.off);
+    }
+    const pending = pendingGongsu;
+    pendingGongsu = null;
+    if (pending) {
+      saveDay(pending.dateKey, pending.val, val, pending.memo, pending.isOff);
+      selectedKey = pending.dateKey;
+    }
     el.rateModal.classList.remove("open");
     renderAll();
+    if (pending) showToast(`1공수 ${fmtWon(val)}원으로 공수를 기록했어요`);
+    else showToast(`1공수 단가를 ${fmtWon(val)}원으로 저장했어요`);
+  }
+  el.applyFutureRate.addEventListener("click", () => {
+    const val = readRateInput();
+    if (val == null) return;
+    finishRateSave(val, false);
   });
-  document.getElementById("applyMonthRate").addEventListener("click", () => {
-    const val = Number(el.rateInput.value);
-    if (!Number.isFinite(val) || val <= 0) return;
-    setRate(val);
-    const items = getMonthItems(viewYear, viewMonth);
-    for (const it of items) saveDay(it.dateKey, it.gongsu, val, it.memo);
-    el.rateModal.classList.remove("open");
-    renderAll();
+  el.applyMonthRate.addEventListener("click", () => {
+    const val = readRateInput();
+    if (val == null) return;
+    finishRateSave(val, true);
   });
 
   switchTab(activeTab);
