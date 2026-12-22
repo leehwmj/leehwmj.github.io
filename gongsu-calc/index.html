@@ -1033,6 +1033,69 @@
     justify-content: center;
     gap: 6px;
   }
+  .import-file-btn {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+    line-height: 1.3;
+    white-space: normal;
+  }
+  .import-note {
+    border-radius: 12px;
+    padding: 10px 12px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 12px;
+    line-height: 1.5;
+    font-weight: 500;
+  }
+  .import-summary .sub {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .import-check {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: var(--fill);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+  .import-check input[type="checkbox"] {
+    width: 19px;
+    height: 19px;
+    margin: 0;
+    accent-color: var(--key);
+    flex-shrink: 0;
+  }
+  .import-row-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .import-row-rate {
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--text);
+  }
+  .import-row-rate::before {
+    content: "· ";
+    color: var(--quiet);
+    font-weight: 600;
+  }
 </style>
 </head>
 <body>
@@ -1262,27 +1325,42 @@
         <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
       </button>
     </div>
-    <p class="sheet-desc">기존 계산기 캡처에 있는 공수 기록을 한 번에 옮겨 올 수 있어요.</p>
+    <p class="sheet-desc">공수달력 백업 파일이나 기존 계산기 캡처의 공수 기록을 한 번에 옮겨 올 수 있어요.</p>
 
     <div class="import-step is-first">
-      <div class="import-step-label"><span class="step-num">1</span> 프롬프트 복사</div>
+      <div class="import-step-label"><span class="step-num">1</span> 공수달력 백업 파일</div>
+      <input type="file" id="importFileInput" accept=".json,application/json" hidden>
+      <label class="btn-main import-file-btn" for="importFileInput">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-upload"></use></svg>
+        공수달력 백업 파일(.json) 불러오기
+      </label>
+      <div class="import-hint">'공수달력'(Mix&amp;Pix) 앱의 백업 .json 파일을 그대로 선택하거나, 아래에 직접 붙여넣을 수도 있어요.</div>
+    </div>
+
+    <div class="import-step">
+      <div class="import-step-label"><span class="step-num">2</span> 프롬프트 복사</div>
       <p class="import-help">기존 계산기 캡처를 챗GPT·제미나이·클로드에 올리고 아래 프롬프트를 함께 붙여 넣어 주세요.</p>
       <pre class="import-prompt" id="importPromptText" tabindex="0"></pre>
       <button class="btn-sub import-copy-btn" id="copyPromptBtn" type="button">프롬프트 복사</button>
     </div>
 
     <div class="import-step">
-      <div class="import-step-label"><span class="step-num">2</span> 결과 붙여넣기</div>
+      <div class="import-step-label"><span class="step-num">3</span> 결과 붙여넣기</div>
       <textarea class="field import-textarea" id="importText" spellcheck="false" placeholder="예:&#10;2026-12-01: 1&#10;2026-12-02: 1.5 연장&#10;2026-12-03: 휴무"></textarea>
-      <div class="import-hint">날짜: 공수 · 12/01 1.5 메모 · 휴무 · JSON 모두 인식해요.</div>
+      <div class="import-hint">날짜: 공수 · 12/01 1.5 메모 · 휴무 · 공수달력 백업 JSON 모두 인식해요.</div>
       <button class="btn-main" id="previewImportBtn" type="button">미리보기</button>
     </div>
 
     <div class="import-step" id="importPreviewSection" hidden>
-      <div class="import-step-label"><span class="step-num">3</span> 미리보기 &amp; 적용</div>
+      <div class="import-step-label"><span class="step-num">4</span> 미리보기 &amp; 적용</div>
       <div class="import-summary" id="importSummary"></div>
+      <div class="import-note" id="importNotes" hidden></div>
       <div class="import-warn" id="importWarnings" hidden></div>
       <div class="import-warn is-amber" id="importOverwriteWarn" hidden></div>
+      <label class="import-check" id="importBaseRateWrap" hidden>
+        <input type="checkbox" id="importBaseRateChk">
+        <span id="importBaseRateLabel"></span>
+      </label>
       <div class="import-warn is-amber" id="importRateWarn" hidden>
         <span>1공수 단가가 아직 설정되지 않았어요. 먼저 단가를 입력해 주세요.</span>
         <button class="chip-btn" id="importSetRateBtn" type="button">1공수 단가 입력</button>
@@ -1316,6 +1394,11 @@
     <symbol id="glyph-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
       <line x1="18" y1="6" x2="6" y2="18"></line>
       <line x1="6" y1="6" x2="18" y2="18"></line>
+    </symbol>
+    <symbol id="glyph-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 16V4"></path>
+      <path d="m7 9 5-5 5 5"></path>
+      <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path>
     </symbol>
   </defs>
 </svg>
@@ -2238,10 +2321,16 @@
     rateWarn: document.getElementById("importRateWarn"),
     setRateBtn: document.getElementById("importSetRateBtn"),
     previewList: document.getElementById("importPreviewList"),
-    applyBtn: document.getElementById("applyImportBtn")
+    applyBtn: document.getElementById("applyImportBtn"),
+    fileInput: document.getElementById("importFileInput"),
+    notes: document.getElementById("importNotes"),
+    baseRateWrap: document.getElementById("importBaseRateWrap"),
+    baseRateChk: document.getElementById("importBaseRateChk"),
+    baseRateLabel: document.getElementById("importBaseRateLabel")
   };
   let importReturnFromRate = false;
   let lastImportEntries = null;
+  let lastImportMeta = null;
 
   imp.promptText.textContent = IMPORT_PROMPT;
 
@@ -2349,6 +2438,54 @@
     }
     out.raw.push({ dateKey, gongsu: off ? 0 : gongsu, memo, off });
   }
+  const CASHGONGSU_EXPENSE_KEYS = ["foodPrice", "constructionPrice", "etcPrice", "roomChargePrice", "snackPrice", "transportPrice"];
+
+  function importDateKeyFromUid(uid) {
+    const s = String(uid == null ? "" : uid).trim();
+    if (!/^\d{8}$/.test(s)) return { error: "날짜(uid)를 읽지 못했어요" };
+    const key = importMakeDateKey(Number(s.slice(0, 4)), Number(s.slice(4, 6)), Number(s.slice(6, 8)));
+    return key ? { key } : { error: `달력에 없는 날짜예요 (${s})` };
+  }
+
+  function importHandleCashGongsu(data, out) {
+    const prefs = data.preferences && typeof data.preferences === "object" && !Array.isArray(data.preferences) ? data.preferences : {};
+    const keyPriceRaw = Number(prefs.KeyGongsuPrice);
+    const appKeyRate = Number.isFinite(keyPriceRaw) && keyPriceRaw > 0 ? Math.round(keyPriceRaw) : null;
+    const userRate = getRate();
+    out.meta = { source: "cashgongsu", appKeyRate, expenseCount: 0 };
+    data.gongsus.forEach((item, idx) => {
+      if (!item || typeof item !== "object" || Array.isArray(item)) {
+        out.warnings.push(`항목을 읽지 못했어요: ${String(item).slice(0, 26)}`);
+        return;
+      }
+      const dres = importDateKeyFromUid(item.uid);
+      if (!dres.key) {
+        const uidText = item.uid == null || item.uid === "" ? `${idx + 1}번째 항목` : String(item.uid).slice(0, 26);
+        out.warnings.push(`${uidText} — ${dres.error}`);
+        return;
+      }
+      const label = dres.key;
+      const chk = importCheckGongsu(Number(item.workUnit), out, label);
+      if (!chk) return;
+
+      const wp = Number(item.workPrice);
+      let rate;
+      if (Number.isFinite(wp) && wp > 0) rate = Math.round(wp);
+      else if (appKeyRate) rate = appKeyRate;
+      else if (userRate > 0) rate = userRate;
+
+      const hasExpense = CASHGONGSU_EXPENSE_KEYS.some(k => Number(item[k]) > 0);
+      if (hasExpense) out.meta.expenseCount++;
+
+      out.raw.push({
+        dateKey: dres.key,
+        gongsu: chk.off ? 0 : chk.gongsu,
+        memo: typeof item.memo === "string" ? item.memo.trim() : "",
+        off: chk.off,
+        ...(rate > 0 && !chk.off ? { rate } : {})
+      });
+    });
+  }
   function importHandleJson(data, out) {
     const pushEntry = (dateRaw, valOrObj) => {
       const dres = importDateKeyFromString(dateRaw);
@@ -2404,6 +2541,7 @@
       return;
     }
     if (data && typeof data === "object") {
+      if (Array.isArray(data.gongsus)) { importHandleCashGongsu(data, out); return; }
       const listKey = ["records", "items", "entries", "data", "logs", "list"].find(k => Array.isArray(data[k]));
       if (listKey) { importHandleJson(data[listKey], out); return; }
       Object.keys(data).forEach(k => pushEntry(k, data[k]));
@@ -2421,7 +2559,7 @@
     const entries = Array.from(map.values()).sort((a, b) => a.dateKey.localeCompare(b.dateKey));
     const warnings = out.warnings.slice();
     if (dupCount > 0) warnings.push(`같은 날짜가 여러 번 나와 마지막 값으로 정리했어요 (${dupCount}건)`);
-    return { entries, warnings };
+    return { entries, warnings, meta: out.meta || null };
   }
   function parseImportText(text) {
     const out = { raw: [], warnings: [] };
@@ -2432,12 +2570,12 @@
       cleanedLines.push(ln.replace(/```[a-zA-Z]*/g, ""));
     });
     const body = cleanedLines.join("\n").trim();
-    if (!body) return { entries: [], warnings: ["붙여넣은 내용이 비어 있어요."] };
+    if (!body) return { entries: [], warnings: ["붙여넣은 내용이 비어 있어요."], meta: null };
 
     if (body.startsWith("[") || body.startsWith("{")) {
       let parsed;
       try { parsed = JSON.parse(body); }
-      catch (_) { return { entries: [], warnings: ["JSON 문법을 읽지 못했어요. 따옴표나 괄호를 확인해 주세요."] }; }
+      catch (_) { return { entries: [], warnings: ["JSON 문법을 읽지 못했어요. 따옴표나 괄호를 확인해 주세요."], meta: null }; }
       importHandleJson(parsed, out);
       return finalizeImport(out);
     }
@@ -2451,16 +2589,47 @@
     return finalizeImport(out);
   }
 
+  function updateImportRateWarn() {
+    const meta = lastImportMeta;
+    const baseRate = meta && meta.appKeyRate > 0 && !imp.baseRateWrap.hidden && imp.baseRateChk.checked ? meta.appKeyRate : null;
+    const fallback = baseRate || getRate() || 0;
+    const needsRate = Boolean(lastImportEntries && lastImportEntries.some(e => !e.off && !(Number(e.rate) > 0)));
+    imp.rateWarn.hidden = !(needsRate && !(fallback > 0));
+  }
+
+  function resetImportPreviewState() {
+    imp.previewSection.hidden = true;
+    imp.previewList.innerHTML = "";
+    imp.notes.hidden = true;
+    imp.notes.innerHTML = "";
+    imp.baseRateWrap.hidden = true;
+    imp.baseRateChk.checked = false;
+    imp.baseRateLabel.textContent = "";
+    imp.rateWarn.hidden = true;
+    lastImportEntries = null;
+    lastImportMeta = null;
+  }
+
   function runImportPreview() {
     const result = parseImportText(imp.textarea.value);
     lastImportEntries = result.entries;
+    lastImportMeta = result.meta || null;
     imp.previewSection.hidden = false;
+    const meta = lastImportMeta;
 
     const gongItems = result.entries.filter(e => !e.off);
     const offItems = result.entries.filter(e => e.off);
     const totalG = Math.round(gongItems.reduce((s, e) => s + e.gongsu, 0) * 100) / 100;
     imp.summary.innerHTML = `총 ${result.entries.length}건 인식 · 공수 ${gongItems.length}건 · 휴무 ${offItems.length}건` +
-      (gongItems.length ? ` <span>(합계 ${fmtGongsu(totalG)}공수)</span>` : "");
+      (gongItems.length ? ` <span>(합계 ${fmtGongsu(totalG)}공수)</span>` : "") +
+      (meta && meta.appKeyRate > 0 ? `<div class="sub">앱 기본 단가 ${fmtWon(meta.appKeyRate)}원</div>` : "");
+
+    const notes = [];
+    if (meta && meta.expenseCount > 0) {
+      notes.push(`경비/식비 항목이 있는 ${meta.expenseCount}건은 공수·단가·메모만 가져옵니다.`);
+    }
+    imp.notes.hidden = notes.length === 0;
+    imp.notes.innerHTML = notes.map(n => escapeHtml(n)).join("<br>");
 
     if (result.warnings.length) {
       imp.warnings.hidden = false;
@@ -2481,8 +2650,19 @@
       imp.overwriteWarn.innerHTML = "";
     }
 
-    const rate = getRate();
-    imp.rateWarn.hidden = !(gongItems.length > 0 && !(rate > 0));
+    if (meta && meta.appKeyRate > 0) {
+      const current = getRate();
+      imp.baseRateWrap.hidden = false;
+      imp.baseRateChk.checked = !(current > 0);
+      if (!(current > 0)) imp.baseRateLabel.textContent = `기본 1공수 단가도 함께 설정 (${fmtWon(meta.appKeyRate)}원)`;
+      else if (Math.round(current) !== meta.appKeyRate) imp.baseRateLabel.textContent = `기본 1공수 단가를 ${fmtWon(meta.appKeyRate)}원으로 덮어쓰기 (현재 ${fmtWon(current)}원)`;
+      else imp.baseRateLabel.textContent = `기본 1공수 단가도 ${fmtWon(meta.appKeyRate)}원으로 설정 (현재와 같음)`;
+    } else {
+      imp.baseRateWrap.hidden = true;
+      imp.baseRateChk.checked = false;
+      imp.baseRateLabel.textContent = "";
+    }
+    updateImportRateWarn();
 
     if (!result.entries.length) {
       imp.previewList.innerHTML = `<div class="import-empty">인식된 기록이 없어요. 날짜와 공수를 포함해 다시 붙여넣어 주세요.</div>`;
@@ -2492,11 +2672,14 @@
         const w = WEEKDAYS_KO[dd.getDay()];
         const isOver = Boolean(getDay(e.dateKey));
         const badgeText = e.off ? "휴무" : fmtGongsu(e.gongsu);
+        const rateHtml = (!e.off && Number(e.rate) > 0) ? `<span class="import-row-rate">${fmtWon(e.rate)}원</span>` : "";
+        const memoHtml = e.memo ? `<span class="import-row-memo">${escapeHtml(e.memo)}</span>` : "";
+        const detailHtml = rateHtml || memoHtml ? `<span class="import-row-detail">${rateHtml}${memoHtml}</span>` : `<span></span>`;
         return `
           <div class="import-row">
             <span class="import-row-date">${dd.getFullYear()}.${pad2(dd.getMonth() + 1)}.${pad2(dd.getDate())} <small>(${w})</small></span>
             <span class="g-badge ${badgeClass(e.gongsu, e.off)}">${badgeText}</span>
-            <span class="import-row-memo">${escapeHtml(e.memo || "")}</span>
+            ${detailHtml}
             ${isOver ? `<span class="import-flag">덮어쓰기</span>` : `<span></span>`}
           </div>`;
       }).join("");
@@ -2507,22 +2690,27 @@
     if (imp.previewSection.scrollIntoView) {
       setTimeout(() => imp.previewSection.scrollIntoView({ block: "nearest", behavior: "smooth" }), 30);
     }
+    return result;
   }
 
   function applyImport() {
     const entries = lastImportEntries;
     if (!entries || !entries.length) { showToast("가져올 기록이 없어요"); return; }
-    const rate = getRate();
-    const hasGong = entries.some(e => !e.off);
-    if (hasGong && !(rate > 0)) {
+    const meta = lastImportMeta;
+    const currentRate = getRate();
+    const applyBaseRate = meta && meta.appKeyRate > 0 && !imp.baseRateWrap.hidden && imp.baseRateChk.checked ? meta.appKeyRate : null;
+    const fallbackRate = applyBaseRate || currentRate;
+    const needsGlobalRate = entries.some(e => !e.off && !(Number(e.rate) > 0));
+    if (needsGlobalRate && !(fallbackRate > 0)) {
       imp.rateWarn.hidden = false;
       showToast("1공수 단가를 먼저 입력해 주세요");
       if (imp.rateWarn.scrollIntoView) imp.rateWarn.scrollIntoView({ block: "nearest", behavior: "smooth" });
       return;
     }
+    if (applyBaseRate) setRate(applyBaseRate);
     for (const e of entries) {
       if (e.off) saveDay(e.dateKey, 0, 0, e.memo, true);
-      else saveDay(e.dateKey, e.gongsu, rate, e.memo, false);
+      else saveDay(e.dateKey, e.gongsu, Number(e.rate) > 0 ? e.rate : fallbackRate, e.memo, false);
     }
     const latestKey = entries[entries.length - 1].dateKey;
     const curRange = basisMode === "settlement" ? getSettlementInfo(viewYear, viewMonth) : getCalendarInfo(viewYear, viewMonth);
@@ -2540,7 +2728,7 @@
     selectedKey = latestKey;
     renderAll();
     closeImportModal(true);
-    showToast(`${entries.length}건의 기록을 가져왔어요`);
+    showToast(`${entries.length}건의 기록을 가져왔어요` + (applyBaseRate ? ` · 기본 단가 ${fmtWon(applyBaseRate)}원 저장` : ""));
   }
 
   function openImportModal() {
@@ -2550,9 +2738,7 @@
     imp.modal.classList.remove("is-open");
     if (reset) {
       imp.textarea.value = "";
-      imp.previewSection.hidden = true;
-      imp.previewList.innerHTML = "";
-      lastImportEntries = null;
+      resetImportPreviewState();
     }
   }
 
@@ -2594,9 +2780,29 @@
   imp.closeBtn.addEventListener("click", () => closeImportModal(false));
   imp.modal.addEventListener("click", (e) => { if (e.target === imp.modal) closeImportModal(false); });
   imp.copyBtn.addEventListener("click", copyImportPrompt);
-  imp.textarea.addEventListener("input", () => {
-    lastImportEntries = null;
-    imp.previewSection.hidden = true;
+  imp.textarea.addEventListener("input", resetImportPreviewState);
+  imp.baseRateChk.addEventListener("change", updateImportRateWarn);
+  imp.fileInput.addEventListener("change", () => {
+    const file = imp.fileInput.files && imp.fileInput.files[0];
+    imp.fileInput.value = "";
+    if (!file) return;
+    if (Number(file.size) > 10 * 1024 * 1024) {
+      showToast("파일이 너무 커요. 10MB 이하의 .json 백업 파일을 선택해 주세요");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      imp.textarea.value = String(reader.result == null ? "" : reader.result);
+      resetImportPreviewState();
+      if (!imp.textarea.value.trim()) {
+        showToast("선택한 파일이 비어 있어요");
+        return;
+      }
+      const result = runImportPreview();
+      showToast(result && result.entries.length ? `${result.entries.length}건을 인식했어요` : "파일을 읽었지만 가져올 기록을 찾지 못했어요");
+    };
+    reader.onerror = () => { showToast("파일을 읽지 못했어요. 다시 선택해 주세요"); };
+    reader.readAsText(file, "utf-8");
   });
   imp.previewBtn.addEventListener("click", () => {
     if (!imp.textarea.value.trim()) {
