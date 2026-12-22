@@ -373,6 +373,21 @@
     cursor: pointer;
   }
   .chip-btn:active { transform: scale(.96); }
+  .head-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .head-actions .chip-btn {
+    padding: 0 11px;
+    white-space: nowrap;
+  }
+  @media (max-width: 380px) {
+    .head-actions { gap: 4px; }
+    .head-actions .chip-btn { padding: 0 9px; font-size: 11.5px; }
+    .card-head > .card-title { font-size: 14px; }
+  }
   .cal-weekdays {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
@@ -831,6 +846,37 @@
     line-height: 1.5;
     color: var(--quiet);
   }
+  .site-note-link {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--blue);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+    padding: 4px 4px;
+    min-height: 32px;
+  }
+  .import-backup-link {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--blue);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+    padding: 0;
+    margin: -6px 0 10px;
+    align-self: flex-start;
+    inline-size: fit-content;
+    min-height: 36px;
+  }
 
   /* Import */
   [hidden] { display: none !important; }
@@ -1229,7 +1275,10 @@
       <section class="card">
         <div class="card-head" style="padding:0">
           <h2 class="card-title">이달의 공수 기록</h2>
-          <button class="chip-btn" id="openImportBtn" type="button">기록 가져오기</button>
+          <div class="head-actions">
+            <button class="chip-btn" id="openBackupBtn" type="button">백업</button>
+            <button class="chip-btn" id="openImportBtn" type="button">기록 가져오기</button>
+          </div>
         </div>
         <div class="log-list" id="logList"></div>
       </section>
@@ -1271,7 +1320,7 @@
   </div>
 </div>
 
-<footer class="site-note">입력한 공수·식비 기록은 본인 기기 브라우저에만 저장되며 외부로 전송되지 않습니다.</footer>
+<footer class="site-note">입력한 공수·식비 기록은 본인 기기 브라우저에만 저장되며 외부로 전송되지 않습니다.<br>기기 변경·브라우저 정리 전에는 <button type="button" class="site-note-link" id="backupFooterBtn">내 기록 백업(.json) 저장</button></footer>
 
 <!-- Actual Pay Edit Modal -->
 <div class="backdrop-dim" id="actualModal">
@@ -1325,16 +1374,17 @@
         <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
       </button>
     </div>
-    <p class="sheet-desc">공수달력 백업 파일이나 기존 계산기 캡처의 공수 기록을 한 번에 옮겨 올 수 있어요.</p>
+    <p class="sheet-desc">이 계산기 백업 파일이나 '공수달력' 백업 파일, 기존 계산기 캡처의 공수 기록을 한 번에 옮겨 올 수 있어요.</p>
+    <button type="button" class="import-backup-link" id="importBackupBtn">내 기록 백업(.json) 저장</button>
 
     <div class="import-step is-first">
-      <div class="import-step-label"><span class="step-num">1</span> 공수달력 백업 파일</div>
+      <div class="import-step-label"><span class="step-num">1</span> 백업 파일(.json)</div>
       <input type="file" id="importFileInput" accept=".json,application/json" hidden>
       <label class="btn-main import-file-btn" for="importFileInput">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-upload"></use></svg>
-        공수달력 백업 파일(.json) 불러오기
+        백업 파일(.json) 불러오기
       </label>
-      <div class="import-hint">'공수달력'(Mix&amp;Pix) 앱의 백업 .json 파일을 그대로 선택하거나, 아래에 직접 붙여넣을 수도 있어요.</div>
+      <div class="import-hint">'공수달력'(Mix&amp;Pix) 백업 파일과 이 계산기에서 저장한 백업 파일(.json) 모두 지원해요. 아래에 직접 붙여넣을 수도 있어요.</div>
     </div>
 
     <div class="import-step">
@@ -1347,7 +1397,7 @@
     <div class="import-step">
       <div class="import-step-label"><span class="step-num">3</span> 결과 붙여넣기</div>
       <textarea class="field import-textarea" id="importText" spellcheck="false" placeholder="예:&#10;2026-12-01: 1&#10;2026-12-02: 1.5 연장&#10;2026-12-03: 휴무"></textarea>
-      <div class="import-hint">날짜: 공수 · 12/01 1.5 메모 · 휴무 · 공수달력 백업 JSON 모두 인식해요.</div>
+      <div class="import-hint">날짜: 공수 · 12/01 1.5 메모 · 휴무 · 백업 JSON 모두 인식해요.</div>
       <button class="btn-main" id="previewImportBtn" type="button">미리보기</button>
     </div>
 
@@ -1410,6 +1460,9 @@
   const RATE_KEY = "gongsu:rate";
   const DAY_PREFIX = "gongsu:day:";
   const EXP_PREFIX = "gongsu:exp:";
+  const ACTUAL_PREFIX = "gongsu:actual:";
+  const BACKUP_APP_ID = "gongsu-calc-web";
+  const BACKUP_VERSION = 1;
   const WEEKDAYS_KO = ["일", "월", "화", "수", "목", "금", "토"];
 
   function pad2(n) { return String(n).padStart(2, "0"); }
@@ -1579,7 +1632,7 @@
   };
 
   function actualKey(y, m) {
-    return `gongsu:actual:${y}-${pad2(m + 1)}`;
+    return ACTUAL_PREFIX + y + "-" + pad2(m + 1);
   }
   function getActualPay(y, m) {
     try {
@@ -1598,6 +1651,112 @@
   }
   function removeActualPay(y, m) {
     localStorage.removeItem(actualKey(y, m));
+  }
+
+  /* ---------- 내 기록 백업 (.json) ---------- */
+  function collectBackupData() {
+    const days = {};
+    const meals = {};
+    const actuals = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k) continue;
+      if (k.startsWith(DAY_PREFIX)) {
+        const dk = k.slice(DAY_PREFIX.length);
+        const d = getDay(dk);
+        if (d) {
+          days[dk] = {
+            gongsu: d.off ? 0 : (Number(d.gongsu) || 0),
+            rate: Number(d.rate) || 0,
+            memo: typeof d.memo === "string" ? d.memo : "",
+            ...(d.off ? { off: true } : {})
+          };
+        }
+      } else if (k.startsWith(EXP_PREFIX)) {
+        const dk = k.slice(EXP_PREFIX.length);
+        const arr = getDayExps(dk);
+        if (arr.length) meals[dk] = arr;
+      } else if (k.startsWith(ACTUAL_PREFIX)) {
+        const mk = k.slice(ACTUAL_PREFIX.length);
+        const mm = mk.match(/^(\d{4})-(\d{2})$/);
+        if (!mm) continue;
+        const a = getActualPay(Number(mm[1]), Number(mm[2]) - 1);
+        if (a) actuals[mk] = { amount: a.amount, note: a.note || "" };
+      }
+    }
+    const sortKeys = (obj) => {
+      const out = {};
+      Object.keys(obj).sort().forEach(k => { out[k] = obj[k]; });
+      return out;
+    };
+    const rate = getRate();
+    const mealPrice = getMealPrice();
+    return {
+      app: BACKUP_APP_ID,
+      version: BACKUP_VERSION,
+      exportedAt: new Date().toISOString(),
+      rate: rate && rate > 0 ? Math.round(rate) : null,
+      mealPrice: Math.round(mealPrice),
+      basis: basisMode,
+      days: sortKeys(days),
+      meals: sortKeys(meals),
+      actuals: sortKeys(actuals)
+    };
+  }
+
+  function countBackupRecords(data) {
+    const dayValues = Object.values(data.days || {});
+    let mealDays = 0;
+    let mealItems = 0;
+    Object.values(data.meals || {}).forEach(arr => {
+      if (Array.isArray(arr) && arr.length) {
+        mealDays++;
+        mealItems += arr.length;
+      }
+    });
+    return {
+      dayCount: dayValues.length,
+      offCount: dayValues.filter(d => d && d.off).length,
+      mealDays,
+      mealItems,
+      actualCount: Object.keys(data.actuals || {}).length
+    };
+  }
+
+  function downloadBackupFile() {
+    const data = collectBackupData();
+    const counts = countBackupRecords(data);
+    if (!counts.dayCount && !counts.mealItems && !counts.actualCount) {
+      showToast("백업할 기록이 아직 없어요");
+      return null;
+    }
+    const now = new Date();
+    const fileName = `gongsu-backup-${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}.json`;
+    const json = JSON.stringify(data, null, 2);
+    let started = false;
+    try {
+      const blob = new Blob([json], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      if (typeof a.click === "function") a.click();
+      document.body.removeChild(a);
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 2000);
+      started = true;
+    } catch (_) {
+      started = false;
+    }
+    if (!started) {
+      showToast("백업 파일을 저장하지 못했어요. 브라우저에서 다시 시도해 주세요");
+      return null;
+    }
+    const parts = [`공수 ${counts.dayCount}건`, `식비 ${counts.mealItems}건`];
+    if (counts.actualCount > 0) parts.push(`실입금액 ${counts.actualCount}건`);
+    showToast(`백업 파일을 저장했어요 (${parts.join(" · ")})`);
+    return data;
   }
 
   function getSettlementInfo(y, m) {
@@ -2486,6 +2645,129 @@
       });
     });
   }
+  function importStrictDateKey(raw) {
+    const s = String(raw == null ? "" : raw).trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return { error: `날짜 형식을 읽지 못했어요 (${s.slice(0, 26)})` };
+    const key = importMakeDateKey(Number(s.slice(0, 4)), Number(s.slice(5, 7)), Number(s.slice(8, 10)));
+    return key ? { key } : { error: `달력에 없는 날짜예요 (${s.slice(0, 26)})` };
+  }
+  function importHandleCalculatorBackup(data, out) {
+    const meta = {
+      source: "gongsu-calc-web",
+      rate: null,
+      mealPrice: null,
+      basis: null,
+      days: {},
+      meals: {},
+      actuals: {}
+    };
+    const rateRaw = Number(data.rate);
+    if (Number.isFinite(rateRaw) && rateRaw > 0) meta.rate = Math.round(rateRaw);
+    const mealRaw = Number(data.mealPrice);
+    if (Number.isFinite(mealRaw) && mealRaw > 0) meta.mealPrice = Math.round(mealRaw);
+    if (data.basis === "settlement" || data.basis === "calendar") meta.basis = data.basis;
+    const backupRate = meta.rate;
+
+    if (data.days && typeof data.days === "object" && !Array.isArray(data.days)) {
+      Object.keys(data.days).forEach(rawKey => {
+        const dres = importStrictDateKey(rawKey);
+        if (!dres.key) { out.warnings.push(`공수 기록 ${String(rawKey).slice(0, 26)} — ${dres.error}`); return; }
+        const d = data.days[rawKey];
+        if (!d || typeof d !== "object" || Array.isArray(d)) {
+          out.warnings.push(`${dres.key} — 공수 기록을 읽지 못했어요`);
+          return;
+        }
+        const offRaw = d.off === true || d.off === 1 || (typeof d.off === "string" && /^(true|1|yes|휴무|off)$/i.test(d.off.trim()));
+        const gNum = Number(d.gongsu);
+        let off = offRaw;
+        let gongsu = 0;
+        if (!offRaw && gNum !== 0) {
+          const chk = importCheckGongsu(gNum, out, dres.key);
+          if (!chk) return;
+          off = chk.off;
+          gongsu = chk.gongsu;
+        }
+        const memo = typeof d.memo === "string" ? d.memo.trim() : "";
+        const dr = Number(d.rate);
+        const dayRate = Number.isFinite(dr) && dr > 0 ? Math.round(dr) : 0;
+        meta.days[dres.key] = {
+          gongsu: off ? 0 : gongsu,
+          rate: dayRate,
+          memo,
+          ...(off ? { off: true } : {})
+        };
+        out.raw.push({
+          dateKey: dres.key,
+          gongsu: off ? 0 : gongsu,
+          memo,
+          off,
+          ...(!off ? { rate: dayRate || backupRate || undefined } : {})
+        });
+      });
+    }
+
+    if (data.meals && typeof data.meals === "object" && !Array.isArray(data.meals)) {
+      Object.keys(data.meals).forEach(rawKey => {
+        const dres = importStrictDateKey(rawKey);
+        if (!dres.key) { out.warnings.push(`식비 기록 ${String(rawKey).slice(0, 26)} — ${dres.error}`); return; }
+        const arr = data.meals[rawKey];
+        if (!Array.isArray(arr)) {
+          out.warnings.push(`${dres.key} — 식비 기록을 읽지 못했어요`);
+          return;
+        }
+        const clean = [];
+        arr.forEach(item => {
+          if (!item || typeof item !== "object" || Array.isArray(item) || !Number.isFinite(Number(item.amount))) {
+            out.warnings.push(`${dres.key} — 식비 항목을 읽지 못했어요`);
+            return;
+          }
+          let copy;
+          try { copy = JSON.parse(JSON.stringify(item)); } catch (_) { copy = null; }
+          if (!copy) { out.warnings.push(`${dres.key} — 식비 항목을 읽지 못했어요`); return; }
+          copy.amount = Math.round(Number(copy.amount));
+          if (copy.meals != null) copy.meals = Number(copy.meals) || 0;
+          if (copy.unit != null) copy.unit = Number(copy.unit) || 0;
+          if (typeof copy.cat !== "string") copy.cat = "구내식당";
+          if (typeof copy.memo !== "string") copy.memo = "";
+          clean.push(copy);
+        });
+        if (clean.length) meta.meals[dres.key] = clean;
+      });
+    }
+
+    if (data.actuals && typeof data.actuals === "object" && !Array.isArray(data.actuals)) {
+      Object.keys(data.actuals).forEach(rawKey => {
+        const mm = String(rawKey).trim().match(/^(\d{4})-(\d{2})$/);
+        if (!mm || Number(mm[2]) < 1 || Number(mm[2]) > 12) {
+          out.warnings.push(`실입금액 기록 ${String(rawKey).slice(0, 26)} — 월 형식을 읽지 못했어요`);
+          return;
+        }
+        const a = data.actuals[rawKey];
+        let amount, note = "";
+        if (typeof a === "number") amount = a;
+        else if (a && typeof a === "object" && !Array.isArray(a)) {
+          amount = Number(a.amount);
+          note = typeof a.note === "string" ? a.note.trim() : "";
+        }
+        if (!Number.isFinite(amount) || amount < 0) {
+          out.warnings.push(`${mm[1]}-${mm[2]} — 실입금액을 읽지 못했어요`);
+          return;
+        }
+        meta.actuals[`${mm[1]}-${mm[2]}`] = { amount: Math.round(amount), note };
+      });
+    }
+
+    const dayKeys = Object.keys(meta.days);
+    meta.dayCount = dayKeys.length;
+    meta.offCount = dayKeys.filter(k => meta.days[k].off).length;
+    meta.mealDays = Object.keys(meta.meals).length;
+    meta.mealItems = Object.values(meta.meals).reduce((s, arr) => s + arr.length, 0);
+    meta.actualCount = Object.keys(meta.actuals).length;
+    if (!meta.dayCount && !meta.mealItems && !meta.actualCount) {
+      out.warnings.push("백업 파일에서 공수·식비·실입금액 기록을 찾지 못했어요");
+    }
+    out.meta = meta;
+  }
   function importHandleJson(data, out) {
     const pushEntry = (dateRaw, valOrObj) => {
       const dres = importDateKeyFromString(dateRaw);
@@ -2541,6 +2823,7 @@
       return;
     }
     if (data && typeof data === "object") {
+      if (data.app === BACKUP_APP_ID) { importHandleCalculatorBackup(data, out); return; }
       if (Array.isArray(data.gongsus)) { importHandleCashGongsu(data, out); return; }
       const listKey = ["records", "items", "entries", "data", "logs", "list"].find(k => Array.isArray(data[k]));
       if (listKey) { importHandleJson(data[listKey], out); return; }
@@ -2617,15 +2900,25 @@
     imp.previewSection.hidden = false;
     const meta = lastImportMeta;
 
+    const isOwnBackup = Boolean(meta && meta.source === "gongsu-calc-web");
     const gongItems = result.entries.filter(e => !e.off);
     const offItems = result.entries.filter(e => e.off);
     const totalG = Math.round(gongItems.reduce((s, e) => s + e.gongsu, 0) * 100) / 100;
-    imp.summary.innerHTML = `총 ${result.entries.length}건 인식 · 공수 ${gongItems.length}건 · 휴무 ${offItems.length}건` +
-      (gongItems.length ? ` <span>(합계 ${fmtGongsu(totalG)}공수)</span>` : "") +
-      (meta && meta.appKeyRate > 0 ? `<div class="sub">앱 기본 단가 ${fmtWon(meta.appKeyRate)}원</div>` : "");
+    if (isOwnBackup) {
+      imp.summary.innerHTML = `공수 기록 ${result.entries.length}건 (근무 ${gongItems.length} · 휴무 ${offItems.length})` +
+        (gongItems.length ? ` · 합계 ${fmtGongsu(totalG)}공수` : "") +
+        `<div class="sub">식비 기록 ${meta.mealItems}건${meta.mealDays ? ` (${meta.mealDays}일)` : ""} · 실입금액 기록 ${meta.actualCount}건</div>` +
+        `<div class="sub">저장된 기본 단가 ${meta.rate ? `${fmtWon(meta.rate)}원` : "없음"} · 한 끼 식비 단가 ${meta.mealPrice ? `${fmtWon(meta.mealPrice)}원` : "없음"}</div>`;
+    } else {
+      imp.summary.innerHTML = `총 ${result.entries.length}건 인식 · 공수 ${gongItems.length}건 · 휴무 ${offItems.length}건` +
+        (gongItems.length ? ` <span>(합계 ${fmtGongsu(totalG)}공수)</span>` : "") +
+        (meta && meta.appKeyRate > 0 ? `<div class="sub">앱 기본 단가 ${fmtWon(meta.appKeyRate)}원</div>` : "");
+    }
 
     const notes = [];
-    if (meta && meta.expenseCount > 0) {
+    if (isOwnBackup) {
+      notes.push("이 계산기에서 저장한 백업 파일이에요. 공수·식비·실입금액과 저장된 기본 단가를 그대로 복원합니다.");
+    } else if (meta && meta.expenseCount > 0) {
       notes.push(`경비/식비 항목이 있는 ${meta.expenseCount}건은 공수·단가·메모만 가져옵니다.`);
     }
     imp.notes.hidden = notes.length === 0;
@@ -2640,14 +2933,33 @@
       imp.warnings.innerHTML = "";
     }
 
-    const overwriteKeys = result.entries.filter(e => getDay(e.dateKey)).map(e => e.dateKey);
-    if (overwriteKeys.length) {
-      imp.overwriteWarn.hidden = false;
-      imp.overwriteWarn.innerHTML = `<strong>이미 기록이 있는 날짜 ${overwriteKeys.length}건은 새 내용으로 덮어써요.</strong>` +
-        `<span>${overwriteKeys.map(k => { const dd = parseKey(k); return `${dd.getMonth() + 1}/${dd.getDate()}`; }).join(", ")}</span>`;
+    if (isOwnBackup) {
+      const overDays = result.entries.filter(e => getDay(e.dateKey)).map(e => e.dateKey);
+      const overMeals = Object.keys(meta.meals).filter(k => getDayExps(k).length > 0);
+      const overActuals = Object.keys(meta.actuals).filter(k => localStorage.getItem(ACTUAL_PREFIX + k) != null);
+      const totalOver = overDays.length + overMeals.length + overActuals.length;
+      if (totalOver) {
+        const parts = [];
+        if (overDays.length) parts.push(`공수 ${overDays.length}일 (${overDays.map(k => { const dd = parseKey(k); return `${dd.getMonth() + 1}/${dd.getDate()}`; }).join(", ")})`);
+        if (overMeals.length) parts.push(`식비 ${overMeals.length}일`);
+        if (overActuals.length) parts.push(`실입금액 ${overActuals.length}건`);
+        imp.overwriteWarn.hidden = false;
+        imp.overwriteWarn.innerHTML = `<strong>이미 기록이 있는 날짜·항목 ${totalOver}건은 백업 파일 값으로 덮어써요.</strong>` +
+          `<span>${escapeHtml(parts.join(" · "))}</span>`;
+      } else {
+        imp.overwriteWarn.hidden = true;
+        imp.overwriteWarn.innerHTML = "";
+      }
     } else {
-      imp.overwriteWarn.hidden = true;
-      imp.overwriteWarn.innerHTML = "";
+      const overwriteKeys = result.entries.filter(e => getDay(e.dateKey)).map(e => e.dateKey);
+      if (overwriteKeys.length) {
+        imp.overwriteWarn.hidden = false;
+        imp.overwriteWarn.innerHTML = `<strong>이미 기록이 있는 날짜 ${overwriteKeys.length}건은 새 내용으로 덮어써요.</strong>` +
+          `<span>${overwriteKeys.map(k => { const dd = parseKey(k); return `${dd.getMonth() + 1}/${dd.getDate()}`; }).join(", ")}</span>`;
+      } else {
+        imp.overwriteWarn.hidden = true;
+        imp.overwriteWarn.innerHTML = "";
+      }
     }
 
     if (meta && meta.appKeyRate > 0) {
@@ -2665,7 +2977,11 @@
     updateImportRateWarn();
 
     if (!result.entries.length) {
-      imp.previewList.innerHTML = `<div class="import-empty">인식된 기록이 없어요. 날짜와 공수를 포함해 다시 붙여넣어 주세요.</div>`;
+      if (isOwnBackup && (meta.mealItems > 0 || meta.actualCount > 0)) {
+        imp.previewList.innerHTML = `<div class="import-empty">공수 기록은 없고 식비·실입금액 기록만 있어요.</div>`;
+      } else {
+        imp.previewList.innerHTML = `<div class="import-empty">인식된 기록이 없어요. 날짜와 공수를 포함해 다시 붙여넣어 주세요.</div>`;
+      }
     } else {
       imp.previewList.innerHTML = result.entries.map(e => {
         const dd = parseKey(e.dateKey);
@@ -2685,18 +3001,75 @@
       }).join("");
     }
 
-    imp.applyBtn.disabled = result.entries.length === 0;
-    imp.applyBtn.style.opacity = result.entries.length === 0 ? ".45" : "";
+    const hasApplicable = result.entries.length > 0 || (isOwnBackup && (meta.mealItems > 0 || meta.actualCount > 0 || meta.rate > 0));
+    imp.applyBtn.disabled = !hasApplicable;
+    imp.applyBtn.style.opacity = hasApplicable ? "" : ".45";
     if (imp.previewSection.scrollIntoView) {
       setTimeout(() => imp.previewSection.scrollIntoView({ block: "nearest", behavior: "smooth" }), 30);
     }
     return result;
   }
 
+  function applyCalculatorBackup(meta) {
+    const dayKeys = Object.keys(meta.days);
+    const backupRate = meta.rate > 0 ? meta.rate : null;
+    const existingRate = getRate();
+    const fallbackRate = backupRate || existingRate || 0;
+    const needsRate = dayKeys.some(k => !meta.days[k].off && !(Number(meta.days[k].rate) > 0)) && !(fallbackRate > 0);
+    if (needsRate) {
+      imp.rateWarn.hidden = false;
+      showToast("1공수 단가를 먼저 입력해 주세요");
+      if (imp.rateWarn.scrollIntoView) imp.rateWarn.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      return;
+    }
+    if (backupRate) setRate(backupRate);
+    if (meta.mealPrice > 0) setMealPrice(meta.mealPrice);
+    if (meta.basis) {
+      basisMode = meta.basis;
+      localStorage.setItem("gongsu:basis", basisMode);
+    }
+    for (const dk of dayKeys) {
+      const d = meta.days[dk];
+      const r = Number(d.rate) > 0 ? Number(d.rate) : (d.off ? 0 : fallbackRate);
+      saveDay(dk, d.gongsu, r, d.memo, !!d.off);
+    }
+    const mealKeys = Object.keys(meta.meals);
+    for (const dk of mealKeys) saveDayExps(dk, meta.meals[dk]);
+    const actualKeys = Object.keys(meta.actuals);
+    for (const mk of actualKeys) {
+      const parts = mk.split("-").map(Number);
+      const a = meta.actuals[mk];
+      saveActualPay(parts[0], parts[1] - 1, a.amount, a.note);
+    }
+    const dateKeys = dayKeys.concat(mealKeys).sort();
+    const latestKey = dateKeys.length ? dateKeys[dateKeys.length - 1] : null;
+    if (latestKey) {
+      const curRange = basisMode === "settlement" ? getSettlementInfo(viewYear, viewMonth) : getCalendarInfo(viewYear, viewMonth);
+      if (latestKey < curRange.startKey || latestKey > curRange.endKey) {
+        const ld = parseKey(latestKey);
+        if (basisMode === "settlement") {
+          if (ld.getDate() >= 26) { viewYear = ld.getFullYear(); viewMonth = ld.getMonth() + 1; }
+          else { viewYear = ld.getFullYear(); viewMonth = ld.getMonth(); }
+          if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+        } else {
+          viewYear = ld.getFullYear();
+          viewMonth = ld.getMonth();
+        }
+      }
+      selectedKey = latestKey;
+    }
+    renderAll();
+    closeImportModal(true);
+    const parts = [`공수 ${dayKeys.length}건`, `식비 ${meta.mealItems}건`];
+    if (meta.actualCount > 0) parts.push(`실입금액 ${meta.actualCount}건`);
+    showToast(`백업을 복원했어요 (${parts.join(" · ")})`);
+  }
+
   function applyImport() {
+    const meta = lastImportMeta;
+    if (meta && meta.source === "gongsu-calc-web") { applyCalculatorBackup(meta); return; }
     const entries = lastImportEntries;
     if (!entries || !entries.length) { showToast("가져올 기록이 없어요"); return; }
-    const meta = lastImportMeta;
     const currentRate = getRate();
     const applyBaseRate = meta && meta.appKeyRate > 0 && !imp.baseRateWrap.hidden && imp.baseRateChk.checked ? meta.appKeyRate : null;
     const fallbackRate = applyBaseRate || currentRate;
@@ -2799,7 +3172,12 @@
         return;
       }
       const result = runImportPreview();
-      showToast(result && result.entries.length ? `${result.entries.length}건을 인식했어요` : "파일을 읽었지만 가져올 기록을 찾지 못했어요");
+      if (result && result.meta && result.meta.source === "gongsu-calc-web") {
+        const m = result.meta;
+        showToast(`백업 파일을 읽었어요 (공수 ${m.dayCount}건 · 식비 ${m.mealItems}건` + (m.actualCount > 0 ? ` · 실입금액 ${m.actualCount}건` : "") + ")");
+      } else {
+        showToast(result && result.entries.length ? `${result.entries.length}건을 인식했어요` : "파일을 읽었지만 가져올 기록을 찾지 못했어요");
+      }
     };
     reader.onerror = () => { showToast("파일을 읽지 못했어요. 다시 선택해 주세요"); };
     reader.readAsText(file, "utf-8");
@@ -2819,6 +3197,10 @@
     pendingGongsu = null;
     openRateModal();
   });
+
+  document.getElementById("openBackupBtn").addEventListener("click", downloadBackupFile);
+  document.getElementById("importBackupBtn").addEventListener("click", downloadBackupFile);
+  document.getElementById("backupFooterBtn").addEventListener("click", downloadBackupFile);
 
   switchTab(activeTab);
   renderAll();
