@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>공수 계산기</title>
+<meta name="theme-color" content="#111827">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="공수 계산기">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <style>
   :root {
     --ground: #F6F7F9;
@@ -1142,6 +1149,143 @@
     color: var(--quiet);
     font-weight: 600;
   }
+
+  /* 홈 화면에 추가 (PWA) */
+  .install-wrap {
+    max-width: 1020px;
+    margin: 14px auto 0;
+    padding: 0 16px;
+  }
+  .install-banner {
+    max-width: 560px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 9px 10px;
+    box-shadow: 0 2px 10px rgb(0 0 0 / .05);
+  }
+  .install-banner-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    display: block;
+  }
+  .install-banner-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+  }
+  .install-banner-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .install-banner-sub {
+    font-size: 11.5px;
+    color: var(--quiet);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .install-banner-btn {
+    appearance: none;
+    border: 0;
+    background: var(--key);
+    color: var(--on-key);
+    border-radius: 10px;
+    min-height: 38px;
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 120ms ease-out;
+  }
+  .install-banner-btn:active { transform: scale(.96); }
+  .install-banner-close {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--faint);
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 20px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .install-banner-close:active { color: var(--text); }
+  @media (max-width: 400px) {
+    .install-banner-sub { display: none; }
+    .install-banner-btn { padding: 0 10px; font-size: 12px; }
+  }
+
+  /* 홈 화면에 추가 안내 모달 */
+  .install-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .install-head .sheet-title { margin: 0; }
+  .install-desc { font-size: 13px; line-height: 1.55; color: var(--quiet); margin: 0 0 14px; }
+  .install-steps { display: flex; flex-direction: column; gap: 8px; }
+  .install-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 11px 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--text);
+  }
+  .install-step-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: #14B8A6;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .install-step-text small { display: block; font-weight: 500; font-size: 12px; color: var(--quiet); margin-top: 2px; }
+  .install-tip {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--quiet);
+    margin-top: 10px;
+  }
+  .install-ext-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+  }
 </style>
 </head>
 <body>
@@ -1320,6 +1464,19 @@
   </div>
 </div>
 
+<!-- 홈 화면에 추가 배너 (이미 앱처럼 열었거나 닫았으면 숨김) -->
+<div class="install-wrap" id="installBanner" hidden>
+  <div class="install-banner">
+    <img class="install-banner-icon" src="./icons/icon-192.png" alt="" width="38" height="38">
+    <div class="install-banner-text">
+      <span class="install-banner-title">앱처럼 쓰기</span>
+      <span class="install-banner-sub">홈 화면에 추가하면 바로 열려요</span>
+    </div>
+    <button type="button" class="install-banner-btn" id="installBannerBtn">홈 화면에 추가</button>
+    <button type="button" class="install-banner-close" id="installBannerClose" aria-label="홈 화면 추가 안내 닫기">×</button>
+  </div>
+</div>
+
 <footer class="site-note">입력한 공수·식비 기록은 본인 기기 브라우저에만 저장되며 외부로 전송되지 않습니다.<br>기기 변경·브라우저 정리 전에는 <button type="button" class="site-note-link" id="backupFooterBtn">내 기록 백업(.json) 저장</button></footer>
 
 <!-- Actual Pay Edit Modal -->
@@ -1417,6 +1574,25 @@
       </div>
       <div class="import-preview-list" id="importPreviewList"></div>
       <button class="btn-main import-apply" id="applyImportBtn" type="button">가져오기 적용</button>
+    </div>
+  </div>
+</div>
+
+<!-- Install (홈 화면에 추가) Modal -->
+<div class="backdrop-dim" id="installModal">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="install-head">
+      <h3 class="sheet-title" id="installModalTitle">홈 화면에 추가</h3>
+      <button class="icon-btn" id="closeInstallModal" type="button" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div class="install-desc" id="installModalDesc"></div>
+    <div class="install-steps" id="installModalSteps"></div>
+    <div class="install-tip" id="installModalTip" hidden></div>
+    <div class="sheet-actions">
+      <a class="btn-main install-ext-link" id="installExternalBtn" href="#" hidden>크롬/사파리로 열기</a>
+      <button class="btn-sub" id="installModalCloseBtn" type="button" style="color:var(--quiet)">닫기</button>
     </div>
   </div>
 </div>
@@ -3201,6 +3377,205 @@
   document.getElementById("openBackupBtn").addEventListener("click", downloadBackupFile);
   document.getElementById("importBackupBtn").addEventListener("click", downloadBackupFile);
   document.getElementById("backupFooterBtn").addEventListener("click", downloadBackupFile);
+
+  /* ================= PWA: 홈 화면에 추가 & 서비스 워커 ================= */
+  const INSTALL_DISMISS_KEY = "gongsu:install_dismissed";
+  let deferredInstallPrompt = null;
+  let installUiInitialized = false;
+
+  function installEls() {
+    return {
+      banner: document.getElementById("installBanner"),
+      bannerBtn: document.getElementById("installBannerBtn"),
+      bannerClose: document.getElementById("installBannerClose"),
+      modal: document.getElementById("installModal"),
+      modalTitle: document.getElementById("installModalTitle"),
+      modalDesc: document.getElementById("installModalDesc"),
+      modalSteps: document.getElementById("installModalSteps"),
+      modalTip: document.getElementById("installModalTip"),
+      extBtn: document.getElementById("installExternalBtn"),
+      closeBtn: document.getElementById("closeInstallModal"),
+      closeBtn2: document.getElementById("installModalCloseBtn")
+    };
+  }
+
+  function getUserAgent() {
+    try { return String((typeof navigator !== "undefined" && navigator.userAgent) || ""); } catch (_) { return ""; }
+  }
+
+  function isStandaloneMode() {
+    try {
+      if (typeof window.matchMedia === "function") {
+        if (window.matchMedia("(display-mode: standalone)").matches) return true;
+        if (window.matchMedia("(display-mode: fullscreen)").matches) return true;
+        if (window.matchMedia("(display-mode: minimal-ui)").matches) return true;
+      }
+    } catch (_) {}
+    try { if (navigator.standalone === true) return true; } catch (_) {}
+    return false;
+  }
+
+  function isKakaoTalk() { return /KAKAOTALK/i.test(getUserAgent()); }
+
+  function isIOSDevice() {
+    const ua = getUserAgent();
+    if (/iphone|ipad|ipod/i.test(ua)) return true;
+    try {
+      if (/macintosh/i.test(ua) && typeof navigator.maxTouchPoints === "number" && navigator.maxTouchPoints > 1) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  function isAndroidDevice() { return /android/i.test(getUserAgent()); }
+
+  function isInstallBannerDismissed() {
+    try { return sessionStorage.getItem(INSTALL_DISMISS_KEY) === "1"; } catch (_) { return false; }
+  }
+
+  function refreshInstallBanner() {
+    const ui = installEls();
+    if (!ui.banner) return;
+    ui.banner.hidden = isStandaloneMode() || isInstallBannerDismissed();
+  }
+
+  function hideInstallBanner() {
+    const ui = installEls();
+    if (ui.banner) ui.banner.hidden = true;
+  }
+
+  function installStepHtml(num, text, sub) {
+    return '<div class="install-step"><span class="install-step-num">' + num + '</span>' +
+      '<span class="install-step-text">' + text + (sub ? '<small>' + sub + '</small>' : '') + '</span></div>';
+  }
+
+  function buildInstallModalContent() {
+    const ui = installEls();
+    ui.extBtn.hidden = true;
+    ui.extBtn.setAttribute("href", "#");
+    ui.modalTip.hidden = true;
+    ui.modalTip.textContent = "";
+
+    if (isKakaoTalk()) {
+      ui.modalTitle.textContent = "홈 화면에 추가";
+      ui.modalDesc.textContent = "카톡 안에서는 홈 화면 추가와 기록 보관이 불안정해요. 아래 버튼으로 외부 브라우저에서 연 뒤 홈 화면에 추가해 주세요.";
+      const href = (typeof location !== "undefined" && location.href) ? String(location.href) : "";
+      ui.extBtn.setAttribute("href", "kakaotalk://web/openExternal?url=" + encodeURIComponent(href));
+      ui.extBtn.hidden = false;
+      ui.modalSteps.innerHTML =
+        installStepHtml(1, "아래 <b>크롬/사파리로 열기</b> 버튼을 눌러요") +
+        installStepHtml(2, "외부 브라우저에서 <b>홈 화면에 추가</b>를 눌러요") +
+        installStepHtml(3, "또는 오른쪽 아래 <b>⋮</b> → <b>다른 브라우저로 열기</b>", "크롬·사파리에서 다시 이 페이지를 열어 주세요");
+    } else if (isIOSDevice()) {
+      ui.modalTitle.textContent = "홈 화면에 추가";
+      ui.modalDesc.textContent = "사파리 하단의 공유 버튼(□↑)을 눌러 홈 화면에 추가할 수 있어요.";
+      ui.modalSteps.innerHTML =
+        installStepHtml(1, "하단 <b>공유 버튼(□↑)</b> 탭") +
+        installStepHtml(2, "<b>\"홈 화면에 추가\"</b> 선택") +
+        installStepHtml(3, "오른쪽 위 <b>\"추가\"</b> 탭");
+      ui.modalTip.textContent = "카톡·네이버 앱 안에서 열린 경우에는 먼저 사파리로 열어 주세요.";
+      ui.modalTip.hidden = false;
+    } else if (isAndroidDevice()) {
+      ui.modalTitle.textContent = "홈 화면에 추가";
+      ui.modalDesc.textContent = "브라우저 메뉴에서 홈 화면에 추가할 수 있어요.";
+      ui.modalSteps.innerHTML =
+        installStepHtml(1, "브라우저 메뉴 <b>(⋮ 또는 ≡)</b> 탭") +
+        installStepHtml(2, "<b>\"홈 화면에 추가\" / \"앱 설치\"</b> 선택") +
+        installStepHtml(3, "<b>\"추가\"</b> 또는 <b>\"설치\"</b> 탭");
+      ui.modalTip.textContent = "메뉴에 항목이 없다면 Chrome에서 열어 주세요. 이미 홈 화면에 추가되어 있으면 배너가 표시되지 않아요.";
+      ui.modalTip.hidden = false;
+    } else {
+      ui.modalTitle.textContent = "홈 화면에 추가";
+      ui.modalDesc.textContent = "브라우저 메뉴에서 홈 화면에 추가하거나 앱처럼 설치할 수 있어요.";
+      ui.modalSteps.innerHTML =
+        installStepHtml(1, "주소창 오른쪽의 <b>설치 아이콘</b>(모니터/⊕ 모양)을 누르거나") +
+        installStepHtml(2, "브라우저 메뉴 <b>(⋮ 또는 ≡)</b> → <b>\"홈 화면에 추가\" / \"앱 설치\"</b> 선택") +
+        installStepHtml(3, "<b>\"설치\"</b> 또는 <b>\"추가\"</b> 탭");
+      ui.modalTip.textContent = "휴대폰에서는 Chrome·Safari에서 이 페이지를 열어 홈 화면에 추가할 수 있어요.";
+      ui.modalTip.hidden = false;
+    }
+    ui.modal.classList.add("is-open");
+  }
+
+  function closeInstallModal() {
+    const ui = installEls();
+    if (ui.modal) ui.modal.classList.remove("is-open");
+  }
+
+  function handleInstallClick() {
+    if (deferredInstallPrompt) {
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      try { promptEvent.prompt(); } catch (_) {}
+      let choicePromise = null;
+      try { choicePromise = promptEvent.userChoice; } catch (_) { choicePromise = null; }
+      if (choicePromise && typeof choicePromise.then === "function") {
+        choicePromise.then((choice) => {
+          if (choice && choice.outcome === "accepted") {
+            hideInstallBanner();
+            showToast("홈 화면에 추가했어요!");
+          } else {
+            showToast("언제든 다시 홈 화면에 추가할 수 있어요");
+          }
+        }).catch(() => {});
+      }
+      return;
+    }
+    buildInstallModalContent();
+  }
+
+  function initInstallUi() {
+    if (installUiInitialized) return;
+    installUiInitialized = true;
+    const ui = installEls();
+    ui.bannerBtn.addEventListener("click", handleInstallClick);
+    ui.bannerClose.addEventListener("click", () => {
+      try { sessionStorage.setItem(INSTALL_DISMISS_KEY, "1"); } catch (_) {}
+      hideInstallBanner();
+    });
+    ui.closeBtn.addEventListener("click", closeInstallModal);
+    ui.closeBtn2.addEventListener("click", closeInstallModal);
+    ui.modal.addEventListener("click", (e) => { if (e.target === ui.modal) closeInstallModal(); });
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      try { e.preventDefault(); } catch (_) {}
+      deferredInstallPrompt = e;
+      refreshInstallBanner();
+    });
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      hideInstallBanner();
+      showToast("홈 화면에 추가했어요!");
+    });
+    window.addEventListener("keydown", (e) => {
+      if (e && e.key === "Escape") closeInstallModal();
+    });
+    try {
+      if (typeof window.matchMedia === "function") {
+        const mq = window.matchMedia("(display-mode: standalone)");
+        if (mq && typeof mq.addEventListener === "function") mq.addEventListener("change", refreshInstallBanner);
+        else if (mq && typeof mq.addListener === "function") mq.addListener(refreshInstallBanner);
+      }
+    } catch (_) {}
+    refreshInstallBanner();
+  }
+
+  function registerServiceWorker() {
+    try {
+      if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+      if (typeof location === "undefined" || !String(location.protocol).startsWith("http")) return;
+      const doRegister = () => {
+        try {
+          const p = navigator.serviceWorker.register("./sw.js", { scope: "./" });
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        } catch (_) {}
+      };
+      if (typeof document !== "undefined" && document.readyState === "complete") doRegister();
+      else window.addEventListener("load", doRegister);
+    } catch (_) {}
+  }
+
+  initInstallUi();
+  registerServiceWorker();
 
   switchTab(activeTab);
   renderAll();
