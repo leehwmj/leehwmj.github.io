@@ -327,27 +327,67 @@
   }
   .hero-stats {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
   }
   .hero-stat {
+    appearance: none;
+    border: 0;
+    font-family: inherit;
+    color: #FFFFFF;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1px;
     background: rgb(255 255 255 / .12);
     border-radius: 12px;
-    padding: 10px 10px;
+    padding: 10px 10px 9px;
     min-width: 0;
+    min-height: 44px;
+    position: relative;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 120ms ease-out, transform 120ms ease-out;
   }
+  .hero-stat:hover { background: rgb(255 255 255 / .18); }
+  .hero-stat:active { background: rgb(255 255 255 / .24); transform: scale(.97); }
+  .hero-stat:focus-visible { outline: 2px solid #FDE68A; outline-offset: 2px; }
   .hero-stat-label {
     font-size: 11px;
+    line-height: 1.3;
     color: rgb(255 255 255 / .72);
-    margin-bottom: 3px;
+    margin-bottom: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3px;
+    white-space: nowrap;
+  }
+  .hero-stat-label::after {
+    content: "\203A";
+    flex: 0 0 auto;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    color: rgb(255 255 255 / .62);
+    transform: translateY(-1px);
   }
   .hero-stat-val {
     font-size: 15px;
     font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
+  .hero-stat-sub {
+    font-size: 11px;
+    line-height: 1.3;
+    font-weight: 600;
+    color: rgb(255 255 255 / .74);
+    white-space: nowrap;
+  }
+  .hero-stat-sub:empty { display: none; }
 
   /* Calendar */
   .cal-card {
@@ -394,6 +434,10 @@
     .head-actions { gap: 4px; }
     .head-actions .chip-btn { padding: 0 9px; font-size: 11.5px; }
     .card-head > .card-title { font-size: 14px; }
+    .hero-stat { padding: 9px 8px 8px; }
+    .hero-stat-label { font-size: 10.5px; }
+    .hero-stat-val { font-size: 14px; }
+    .hero-stat-sub { font-size: 10.5px; }
   }
   .cal-weekdays {
     display: grid;
@@ -1286,6 +1330,129 @@
     justify-content: center;
     text-decoration: none;
   }
+  /* Screen-reader only (hero stats keep the full phrase here) */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Hero stat detail modal */
+  .stat-sheet-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 -6px 8px 0;
+  }
+  .stat-sheet-titles { min-width: 0; }
+  .stat-sheet-head .sheet-title { margin: 0; }
+  .stat-sheet-period {
+    margin: 3px 0 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .stat-close-btn { color: var(--quiet); flex-shrink: 0; min-width: 40px; min-height: 40px; }
+  .stat-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .stat-highlight {
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+  .stat-highlight-label { font-size: 12px; font-weight: 600; color: var(--quiet); }
+  .stat-highlight-val {
+    margin-top: 2px;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .stat-highlight-sub {
+    margin-top: 3px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+    line-height: 1.45;
+  }
+  .stat-rows {
+    display: flex;
+    flex-direction: column;
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 2px 14px;
+  }
+  .stat-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 0;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .stat-row:first-child { border-top: 0; }
+  .stat-row-label { color: var(--quiet); font-weight: 600; flex-shrink: 0; }
+  .stat-row-val { font-weight: 700; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+  .stat-row-val.is-strong { font-size: 15px; }
+  .stat-section-title {
+    margin: 4px 2px -4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+  .stat-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .stat-chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    background: var(--fill);
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .stat-chip strong { font-size: 13px; font-weight: 700; color: var(--text); }
+  .stat-day-list {
+    display: flex;
+    flex-direction: column;
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 2px 14px;
+  }
+  .stat-day-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 9px 0;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .stat-day-row:first-child { border-top: 0; }
+  .stat-day-date { font-weight: 700; flex-shrink: 0; }
+  .stat-day-memo { flex: 1 1 auto; min-width: 0; color: var(--quiet); font-weight: 500; overflow-wrap: anywhere; }
+  .stat-day-amt { margin-left: auto; flex-shrink: 0; font-weight: 700; }
+  .stat-empty {
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--quiet);
+  }
 </style>
 </head>
 <body>
@@ -1334,19 +1501,24 @@
           <span class="actual-pay-val is-empty" id="actualPayVal">기록하기 ›</span>
         </button>
       </div>
+      <!-- 화면에는 메인/보조 두 줄로 나눠 보여 주고, 전체 문구는 #totalDays/#totalExp(스크린리더용)에 그대로 둔다. 누르면 상세 모달이 열린다. -->
       <div class="hero-stats">
-        <div class="hero-stat">
-          <div class="hero-stat-label">총 공수</div>
-          <div class="hero-stat-val" id="totalGongsu">0공수</div>
-        </div>
-        <div class="hero-stat">
-          <div class="hero-stat-label">근무일</div>
-          <div class="hero-stat-val" id="totalDays">0일</div>
-        </div>
-        <div class="hero-stat">
-          <div class="hero-stat-label" id="expStatLabel">구내식당 식비</div>
-          <div class="hero-stat-val" id="totalExp">0원</div>
-        </div>
+        <button type="button" class="hero-stat" id="statGongsuBtn" data-stat="gongsu" aria-haspopup="dialog" aria-controls="statModal">
+          <span class="hero-stat-label">총 공수</span>
+          <span class="hero-stat-val" id="totalGongsu">0공수</span>
+        </button>
+        <button type="button" class="hero-stat" id="statDaysBtn" data-stat="days" aria-haspopup="dialog" aria-controls="statModal">
+          <span class="hero-stat-label">근무일</span>
+          <span class="hero-stat-val" id="totalDaysMain" aria-hidden="true">0일</span>
+          <span class="hero-stat-sub" id="totalDaysSub" aria-hidden="true"></span>
+          <span class="sr-only" id="totalDays">0일</span>
+        </button>
+        <button type="button" class="hero-stat" id="statExpBtn" data-stat="expense" aria-haspopup="dialog" aria-controls="statModal">
+          <span class="hero-stat-label" id="expStatLabel">구내식당 식비</span>
+          <span class="hero-stat-val" id="totalExpMain" aria-hidden="true">0원</span>
+          <span class="hero-stat-sub" id="totalExpSub" aria-hidden="true"></span>
+          <span class="sr-only" id="totalExp">0원</span>
+        </button>
       </div>
       <button class="hero-prev" id="prevPayBtn" type="button" style="display:none">
         <span id="prevPayLabel">직전 지급분</span>
@@ -1478,6 +1650,25 @@
 </div>
 
 <footer class="site-note">입력한 공수·식비 기록은 본인 기기 브라우저에만 저장되며 외부로 전송되지 않습니다.<br>기기 변경·브라우저 정리 전에는 <button type="button" class="site-note-link" id="backupFooterBtn">내 기록 백업(.json) 저장</button></footer>
+
+<!-- Hero Stat Detail Modal -->
+<div class="backdrop-dim" id="statModal" aria-hidden="true">
+  <div class="sheet sheet-tall stat-sheet" role="dialog" aria-modal="true" aria-labelledby="statModalTitle">
+    <div class="stat-sheet-head">
+      <div class="stat-sheet-titles">
+        <h3 class="sheet-title" id="statModalTitle">상세</h3>
+        <p class="stat-sheet-period" id="statModalPeriod"></p>
+      </div>
+      <button class="icon-btn stat-close-btn" id="closeStatModal" type="button" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div class="stat-body" id="statModalBody"></div>
+    <div class="sheet-actions">
+      <button class="btn-sub" id="closeStatModalBtn" type="button">닫기</button>
+    </div>
+  </div>
+</div>
 
 <!-- Actual Pay Edit Modal -->
 <div class="backdrop-dim" id="actualModal">
@@ -1766,8 +1957,12 @@
     netAfterExp: document.getElementById("netAfterExp"),
     totalGongsu: document.getElementById("totalGongsu"),
     totalDays: document.getElementById("totalDays"),
+    totalDaysMain: document.getElementById("totalDaysMain"),
+    totalDaysSub: document.getElementById("totalDaysSub"),
     expStatLabel: document.getElementById("expStatLabel"),
     totalExp: document.getElementById("totalExp"),
+    totalExpMain: document.getElementById("totalExpMain"),
+    totalExpSub: document.getElementById("totalExpSub"),
     prevPayBtn: document.getElementById("prevPayBtn"),
     prevPayLabel: document.getElementById("prevPayLabel"),
     prevPayVal: document.getElementById("prevPayVal"),
@@ -1802,6 +1997,11 @@
     actualPayDiff: document.getElementById("actualPayDiff"),
     actualModal: document.getElementById("actualModal"),
     actualModalDesc: document.getElementById("actualModalDesc"),
+    statModal: document.getElementById("statModal"),
+    statModalTitle: document.getElementById("statModalTitle"),
+    statModalPeriod: document.getElementById("statModalPeriod"),
+    statModalBody: document.getElementById("statModalBody"),
+    statCloseBtn: document.getElementById("closeStatModal"),
     actualAmountInput: document.getElementById("actualAmountInput"),
     actualNoteInput: document.getElementById("actualNoteInput"),
     deleteActualPayBtn: document.getElementById("deleteActualPayBtn")
@@ -1828,6 +2028,20 @@
   function removeActualPay(y, m) {
     localStorage.removeItem(actualKey(y, m));
   }
+
+  // Hero stat cards -> detail modal
+  document.querySelectorAll(".hero-stat[data-stat]").forEach(btn => {
+    btn.addEventListener("click", () => openStatModal(btn.dataset.stat));
+  });
+  document.getElementById("closeStatModal").addEventListener("click", closeStatModal);
+  document.getElementById("closeStatModalBtn").addEventListener("click", closeStatModal);
+  el.statModal.addEventListener("click", (e) => {
+    if (e.target === el.statModal) closeStatModal();
+  });
+  window.addEventListener("keydown", (e) => {
+    if (!e) return;
+    if ((e.key === "Escape" || e.key === "Esc") && el.statModal.classList.contains("is-open")) closeStatModal();
+  });
 
   /* ---------- 내 기록 백업 (.json) ---------- */
   function collectBackupData() {
@@ -2032,6 +2246,161 @@
     return { sumPay, sumG, sumExp, totalMeals, workDays, offDays };
   }
 
+  /* ---------- 히어로 요약 카드 상세 모달 ---------- */
+  function getCurrentPeriodInfo() {
+    const range = basisMode === "settlement" ? getSettlementInfo(viewYear, viewMonth) : getCalendarInfo(viewYear, viewMonth);
+    const basisLabel = basisMode === "settlement" ? "정산 기준" : "달력 기준";
+    return {
+      range,
+      basisLabel,
+      periodText: `${viewYear}.${pad2(viewMonth + 1)} · ${range.rangeText} · ${basisLabel}`
+    };
+  }
+
+  function statRowHtml(label, value, strong) {
+    return `<div class="stat-row"><span class="stat-row-label">${escapeHtml(label)}</span><span class="stat-row-val${strong ? " is-strong" : ""}">${escapeHtml(value)}</span></div>`;
+  }
+
+  function buildStatModalContent(kind) {
+    const rate = getRate();
+    const mealPrice = getMealPrice();
+    const period = getCurrentPeriodInfo();
+    const range = period.range;
+    const periodText = period.periodText;
+    const items = getRangeItems(range.startKey, range.endKey);
+    const exps = getRangeExps(range.startKey, range.endKey);
+    const totals = calcTotals(items, exps, rate);
+    const daysPhrase = totals.offDays > 0 ? `${totals.workDays}일 (휴무 ${totals.offDays}일)` : `${totals.workDays}일`;
+
+    if (kind === "gongsu") {
+      const tax = calcTax(totals.sumPay);
+      const byGongsu = new Map();
+      const byRate = new Map();
+      for (const it of items) {
+        if (it.off) continue;
+        const gv = Math.round((Number(it.gongsu) || 0) * 100) / 100;
+        const gKey = fmtGongsu(gv);
+        byGongsu.set(gKey, (byGongsu.get(gKey) || 0) + 1);
+        const rv = Math.round(Number(it.rate) || rate);
+        const acc = byRate.get(rv) || { days: 0, gongsu: 0, pay: 0 };
+        acc.days += 1;
+        acc.gongsu += gv;
+        acc.pay += gv * rv;
+        byRate.set(rv, acc);
+      }
+      const gongsuChips = Array.from(byGongsu.entries())
+        .sort((a, b) => Number(a[0]) - Number(b[0]))
+        .map(([g, cnt]) => `<span class="stat-chip"><strong>${escapeHtml(g)}공수</strong> ${cnt}일</span>`)
+        .join("");
+      const rateRows = Array.from(byRate.entries())
+        .sort((a, b) => a[0] - b[0])
+        .map(([rv, acc]) => statRowHtml(
+          `${fmtWon(rv)}원 단가 · ${acc.days}일 · ${fmtGongsu(Math.round(acc.gongsu * 100) / 100)}공수`,
+          `${fmtWon(acc.pay)}원`
+        ))
+        .join("");
+      const rows = [
+        statRowHtml("조회 기간", periodText),
+        statRowHtml("총 공수", `${fmtGongsu(totals.sumG)}공수`, true),
+        statRowHtml("근무일", `${totals.workDays}일`),
+        ...(totals.offDays > 0 ? [statRowHtml("휴무일", `${totals.offDays}일`)] : []),
+        statRowHtml("세전 합계", `${fmtWon(totals.sumPay)}원`, true),
+        ...(tax.gross > 0 ? [
+          statRowHtml("고용분 (70만 원 이하)", `${fmtWon(tax.eiBase)}원`),
+          statRowHtml("3.3%분 (70만 원 초과)", `${fmtWon(tax.bizBase)}원`)
+        ] : [])
+      ].join("");
+      const html =
+        `<div class="stat-highlight">` +
+          `<div class="stat-highlight-label">총 공수</div>` +
+          `<div class="stat-highlight-val">${fmtGongsu(totals.sumG)}공수</div>` +
+          `<div class="stat-highlight-sub">근무 ${totals.workDays}일 · 휴무 ${totals.offDays}일</div>` +
+        `</div>` +
+        `<div class="stat-rows">${rows}</div>` +
+        `<div class="stat-section-title">공수별 건수</div>` +
+        (gongsuChips ? `<div class="stat-chips">${gongsuChips}</div>` : `<div class="stat-empty">이 기간 공수 기록이 없어요</div>`) +
+        `<div class="stat-section-title">단가별 합계</div>` +
+        (rateRows ? `<div class="stat-rows">${rateRows}</div>` : `<div class="stat-empty">이 기간 단가별 기록이 없어요</div>`);
+      return { title: "총 공수 상세", period: periodText, html };
+    }
+
+    if (kind === "days") {
+      const offItems = items.filter(it => it.off);
+      const offList = offItems.map(it => {
+        const d = parseKey(it.dateKey);
+        const w = WEEKDAYS_KO[d.getDay()];
+        const memo = it.memo ? escapeHtml(it.memo) : "";
+        return `<div class="stat-day-row"><span class="stat-day-date">${d.getMonth() + 1}/${d.getDate()} (${w})</span><span class="stat-day-memo">${memo}</span></div>`;
+      }).join("");
+      const rows = [
+        statRowHtml("조회 기간", periodText),
+        statRowHtml("근무일", `${totals.workDays}일`, true),
+        statRowHtml("휴무일", `${totals.offDays}일`),
+        statRowHtml("전체 문구", daysPhrase)
+      ].join("");
+      const html =
+        `<div class="stat-highlight">` +
+          `<div class="stat-highlight-label">근무일</div>` +
+          `<div class="stat-highlight-val">${totals.workDays}일</div>` +
+          `<div class="stat-highlight-sub">${escapeHtml(daysPhrase)}</div>` +
+        `</div>` +
+        `<div class="stat-rows">${rows}</div>` +
+        `<div class="stat-section-title">휴무일 목록</div>` +
+        (offList ? `<div class="stat-day-list">${offList}</div>` : `<div class="stat-empty">이 기간 휴무 기록이 없어요</div>`);
+      return { title: "근무일 상세", period: periodText, html };
+    }
+
+    const expDateKeys = new Set(exps.map(ex => ex.dateKey));
+    const expList = exps.slice().reverse().map(ex => {
+      const d = parseKey(ex.dateKey);
+      const w = WEEKDAYS_KO[d.getDay()];
+      const memoText = ex.memo ? `${ex.cat || "구내식당"} · ${ex.memo}` : (ex.cat || "구내식당");
+      return `<div class="stat-day-row">` +
+        `<span class="stat-day-date">${d.getMonth() + 1}/${d.getDate()} (${w})</span>` +
+        `<span class="stat-day-memo">${escapeHtml(memoText)}</span>` +
+        `<span class="stat-day-amt">${fmtWon(ex.amount)}원</span>` +
+      `</div>`;
+    }).join("");
+    const rows = [
+      statRowHtml("조회 기간", periodText),
+      statRowHtml("총 식비", `${fmtWon(totals.sumExp)}원`, true),
+      statRowHtml("총 끼니", `${totals.totalMeals}끼`),
+      statRowHtml("한 끼 단가", `${fmtWon(mealPrice)}원`),
+      ...(expDateKeys.size > 0 ? [statRowHtml("기록한 날", `${expDateKeys.size}일`)] : [])
+    ].join("");
+    const html =
+      `<div class="stat-highlight">` +
+        `<div class="stat-highlight-label">구내식당 식비</div>` +
+        `<div class="stat-highlight-val">${fmtWon(totals.sumExp)}원</div>` +
+        `<div class="stat-highlight-sub">${totals.totalMeals > 0 ? `총 ${totals.totalMeals}끼` : "기록 없음"} · 3.3% 공제 후 급여에서 차감</div>` +
+      `</div>` +
+      `<div class="stat-rows">${rows}</div>` +
+      `<div class="stat-section-title">날짜별 식비 내역</div>` +
+      (expList ? `<div class="stat-day-list">${expList}</div>` : `<div class="stat-empty">이 기간 구내식당 식비 기록이 없어요</div>`);
+    return { title: "구내식당 식비 상세", period: periodText, html };
+  }
+
+  let statModalOpener = null;
+  function openStatModal(kind) {
+    if (kind !== "gongsu" && kind !== "days" && kind !== "expense") return;
+    const content = buildStatModalContent(kind);
+    el.statModalTitle.textContent = content.title;
+    el.statModalPeriod.textContent = content.period;
+    el.statModalBody.innerHTML = content.html;
+    statModalOpener = document.activeElement || null;
+    el.statModal.classList.add("is-open");
+    if (el.statModal.setAttribute) el.statModal.setAttribute("aria-hidden", "false");
+    if (el.statCloseBtn && el.statCloseBtn.focus) el.statCloseBtn.focus();
+  }
+  function closeStatModal() {
+    if (!el.statModal.classList.contains("is-open")) return;
+    el.statModal.classList.remove("is-open");
+    if (el.statModal.setAttribute) el.statModal.setAttribute("aria-hidden", "true");
+    const opener = statModalOpener;
+    statModalOpener = null;
+    if (opener && opener.focus) opener.focus();
+  }
+
   function switchTab(tab) {
     if (tab !== "gongsu" && tab !== "expense") tab = "gongsu";
     activeTab = tab;
@@ -2139,7 +2508,11 @@
       el.actualPayDiff.textContent = "입금 후 실제 받은 금액을 적어 두세요";
     }
     el.totalGongsu.textContent = `${fmtGongsu(sumG)}공수`;
+    el.totalDaysMain.textContent = `${workDays}일`;
+    el.totalDaysSub.textContent = offDays > 0 ? `휴무 ${offDays}일` : "";
     el.totalDays.textContent = offDays > 0 ? `${workDays}일 (휴무 ${offDays})` : `${workDays}일`;
+    el.totalExpMain.textContent = `${fmtWon(sumExp)}원`;
+    el.totalExpSub.textContent = totalMeals > 0 ? `${totalMeals}끼` : "";
     el.totalExp.textContent = totalMeals > 0 ? `${fmtWon(sumExp)}원 (${totalMeals}끼)` : `${fmtWon(sumExp)}원`;
     el.netAfterExp.textContent = "";
 
